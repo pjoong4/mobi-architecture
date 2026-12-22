@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>모비 시스템 아키텍처</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--mute:light-dark(#4a5068,#9aa3bd);
---zone:light-dark(#eef2ff,#121833);--line:light-dark(#c9d2f0,#2c3766);
---blue:light-dark(#1240e0,#6b8aff);--hot:light-dark(#e2470f,#ff7a3d);--pow:light-dark(#d4231a,#ff6b5e);--i2c:light-dark(#7a2fd0,#b993ff);--ok:light-dark(#0e7a48,#4ade80);--card:light-dark(#ffffff,#0f1428)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;
+--bg:#ffffff;--ink:#0b0d14;--mute:#4a5068;
+--zone:#f4f6fb;--line:#c9d2f0;
+--blue:#1240e0;--hot:#e2470f;--pow:#d4231a;--i2c:#7a2fd0;--ok:#0e7a48;--card:#ffffff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif;line-height:1.15;margin:0}
@@ -20,13 +20,11 @@ code{overflow-wrap:anywhere;font:14px ui-monospace,Menlo,Consolas,monospace;back
 html{scroll-padding-top:72px}
 a{color:var(--blue)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:#1240e0;color:#fff;padding:26px 0 22px}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:26px 0 22px}
 header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
-header p{margin:10px 0 0;max-width:78ch;color:#dfe6ff;font-size:17px}
-header .meta{font-size:13px;color:#b9c7ff;margin-top:10px}
-header .upd{margin-top:14px;padding:12px 15px;border-radius:6px;background:rgba(10,13,24,.28);border:1px solid rgba(255,255,255,.28);font-size:14px;color:#eef2ff}
-header .upd b{color:#fff}
-header .upd code{background:rgba(255,255,255,.16);color:#fff}
+header p{margin:10px 0 0;max-width:78ch;color:var(--mute);font-size:17px}
+header .meta{font-size:13px;color:var(--mute);margin-top:10px}
+header .upd{margin-top:14px;padding:12px 15px;border-radius:6px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--ink)}
 header .upd ul{margin:6px 0 0;padding-left:18px}
 header .upd li{margin:4px 0}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -35,13 +33,13 @@ nav a{flex:none;padding:12px 10px;text-decoration:none;color:var(--mute);font-si
 nav a:hover{color:var(--blue)}
 @media(max-width:900px){nav{position:static}}
 section{padding:40px 0;border-bottom:1px solid var(--line)}
-section.z{background:var(--zone)}
 h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
 .lead{color:var(--mute);max-width:78ch;margin:0 0 18px}
 .dia{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
 .dia .scroll svg{display:block;width:100%;min-width:760px;height:auto;margin:0 auto}
 .dia.big .scroll svg{min-width:0;width:1700px;max-width:none}
 .dia.big.fit .scroll svg{width:100%}
+.dia.big{width:min(1760px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
 figure{margin:0}figcaption{font-size:14px;color:var(--mute);padding:8px 4px 2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:8px 4px 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -61,7 +59,7 @@ figure{margin:0}figcaption{font-size:14px;color:var(--mute);padding:8px 4px 2px}
 .cp:hover .hit,.cp:focus-visible .hit{stroke:var(--blue);stroke-width:2.5}
 .hit{fill:transparent;stroke:transparent;stroke-dasharray:6 4}
 .wire path{fill:none;transition:opacity .2s}
-.wire text{font-size:12px;fill:var(--mute);font-family:Inter,"Noto Sans KR",sans-serif;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.wire text{font-size:13px;fill:var(--mute);font-family:Inter,"Noto Sans KR",sans-serif;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 .wire circle{fill:var(--ink)}
 .k-pw path{stroke:var(--pow);stroke-width:3.5}.k-pw text{fill:var(--pow)}.k-pw circle{fill:var(--pow)}
 .k-gnd path{stroke:var(--ink);stroke-width:2.5}
@@ -107,7 +105,6 @@ button:disabled{opacity:.4;cursor:default}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600;background:var(--zone)}
-section.z th{background:var(--bg)}
 .src{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap}
 .src.G,.src.N{background:var(--blue);color:#fff}
 .src.C{background:var(--pow);color:#fff}
@@ -171,13 +168,6 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 </style>
 <script>
 (function(){
-  const syncTheme=()=>{
-    const cl=document.documentElement.classList;
-    if(cl.contains('light'))document.documentElement.dataset.theme='light';
-    else if(cl.contains('dark'))document.documentElement.dataset.theme='dark';
-  };
-  syncTheme();
-  window.addEventListener('themechange',syncTheme);
   new MutationObserver(()=>{
     for(const c of document.querySelectorAll('table.stack td:not([data-l])')){
       let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;
@@ -191,13 +181,14 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 <header><div class="wrap">
 <h1>모비 시스템 아키텍처</h1>
 <p>로봇은 운용 중에 충전기 없이 배터리 3개로 움직입니다. B 보조배터리는 Orin만, C 배터리는 서보와 USB 허브(→ 화면·Nucleo·마이크)를, A 배터리는 터틀봇 하체를 맡습니다. 보드를 누르면 핀 결선과 공식 데이터시트 링크, 정격 전압·최대 전류·보호 주의사항이 바로 나옵니다.</p>
-<div class="meta">출처: GitHub care-robot main (PR #23·#24·#29·#30), Notion "시스템 구성 (확정본)"·"전원 분배표"·"부품 도착 검수"(12/21), Slack #잡담(12/22), Waveshare 공식 회로도 PDF &amp; FAQ · 2026-12-22 기준</div>
+<div class="meta">출처: GitHub care-robot main (PR #23·#24·#27·#29), AI 브랜치(PR #30), Notion "시스템 구성 (확정본)"·"전원 분배표"·"부품 도착 검수"(12/21), Slack #잡담(12/22), Waveshare 공식 회로도 PDF &amp; FAQ · 2026-12-22 기준</div>
 <div class="upd">
 <b>2026-12-22 최신 회로·문서 반영 사항</b>
 <ul>
 <li><b>Bus Servo Adapter (A) 회로도 검증:</b> 보드 내장 퓨즈·eFuse 없음 (<code>M1 AO4407</code>은 H1 역전압 보호, <code>D5 SMAJ15CA</code>는 15V 서지 보호). 물리 허용 한계 <b>회로도 <code>MAX:6A</code> / FAQ <code>5A</code></b> → 오린 서보 코드 6축 차단값 합계(<b>6.8A → 5A 이하</b>) 하향 필요.</li>
 <li><b>어댑터 포트·배선 수정:</b> 전원 입력은 <code>DC1</code>(~3A, 보호 없음) 금지 → <b><code>H1</code> 나사 단자(10A) + 1000µF 25V</b> 사용. 서보 6개는 <b><code>H3(오른팔 2축)</code> + <code>H5(목 2축·왼팔 2축)</code></b> 2포트 분산. USB 칩 <b><code>CH343P</code></b>는 리눅스 <b><code>/dev/ttyACM0</code></b> 인식 (기본값 <code>/dev/ttyUSB0</code> 수정).</li>
-<li><b>펌웨어·부품 현황:</b> ESP32 화면 <b><code>UART</code> 쪽 USB-C 확정</b> 및 17종 표정 실물 확인(PR #29), Nucleo <b>FreeRTOS 4태스크 설계 머지</b>(PR #24), XVF3800 호출어·방향 감지 추가(PR #30), 구매 부품 <b>18/22 도착</b>(미도착: HUB-4U, MPR121, 18AWG 전선, 열수축 튜브).</li>
+<li><b>펌웨어·부품 현황:</b> ESP32 화면 <b><code>UART</code> 쪽 USB-C 확정</b> 및 17종 표정 실물 확인(PR #29), Nucleo <b>FreeRTOS 4태스크 설계 머지</b>(PR #24), XVF3800 호출어·방향 감지 추가(AI 브랜치, PR #30), 구매 부품 <b>18/22 도착</b>(미도착: HUB-4U, MPR121, 18AWG 전선, 열수축 튜브).</li>
+<li><b>AI 모델 변경:</b> 대화·장면 이해를 Kanana·Qwen3-VL에서 <b>Gemma 4 E4B IT</b> 하나로 전환(PR #27). PC에서 Gemma와 Whisper small을 실행하고, 음성 합성은 Typecast 유지. 장면 이해는 아직 저장 사진 시험 단계이며 실시간 카메라·로봇 제어에는 연결 전.</li>
 </ul>
 </div>
 </div></header>
@@ -211,10 +202,10 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 <p class="lead">빨간 선은 전원, 파란 선은 USB·서보 버스, 보라 선은 I2C입니다. 흐름을 고르면 그 흐름의 선만 남고, 다음을 누를 때마다 한 구간씩 따라갑니다. 장치를 누르면 아래 "보드별 결선 · 데이터시트"로 이동해 전기 스펙과 공식 문서를 바로 볼 수 있습니다.</p>
 <div style="margin-bottom:10px"><div class="tabs" id="flTabs" role="group" aria-label="흐름 선택"></div></div>
 <div class="flowbar">
-<div class="nav2"><button id="fPrev">이전</button><button id="fNext">다음</button><button id="fAll">흐름 전체</button><button id="fClr">지우기</button><button id="fit" aria-pressed="false">화면에 맞추기</button></div>
+<div class="nav2"><button id="fPrev">이전</button><button id="fNext">다음</button><button id="fAll">흐름 전체</button><button id="fClr">지우기</button><button id="fit" aria-pressed="true">화면에 맞추기</button></div>
 <div class="cur" id="fCur" aria-live="polite">흐름을 고르세요.</div>
 </div>
-<figure class="dia big" id="bigFig">
+<figure class="dia big fit" id="bigFig">
 <div class="scroll">
 <svg id="sch" viewBox="0 0 1700 1190" role="img" aria-label="모비 전체 전원 및 신호 결선도">
 <g id="schC"></g><g id="schW"></g>
@@ -403,7 +394,7 @@ const D={
  gy:()=>{const P=['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'];let s=r(0,10,136,76,'pcb',' rx="4"');P.forEach((l,i)=>s+=r(6+15*i,4,6,10,'gold')+t(9+15*i,i%2?40:27,l,'wt','middle',' style="font-size:10.5px"'));s+=r(48,46,40,22,'blk')+t(68,82,'GY-521 · MPU-6050','wt','middle',' style="font-weight:700"');
   const p={};P.forEach((l,i)=>p[l.toLowerCase()]=[9+15*i,4,'t']);return{w:136,h:86,s,p}},
  tape:()=>({w:80,h:80,s:r(0,10,80,40,'',' rx="3" fill="var(--zone)" stroke="var(--line)"')+[0,1,2].map(i=>r(8+24*i,14,16,32,'',' fill="#c87533"')).join('')+t(40,66,'동박 테이프','ik'),p:{l:[0,30,'l']}}),
- pc:()=>({w:156,h:96,s:r(10,0,136,76,'',' rx="4" fill="#1c1d21"')+r(16,6,124,64,'',' fill="#0a1a3c"')+t(78,26,'외부 PC (Windows)','wt b')+t(78,44,'Kanana :8081')+t(78,60,'Whisper :8082')+'<path d="M0 80 H156 L148 92 H8 Z" fill="#666"/>',p:{l:[10,38,'l']}}),
+ pc:()=>({w:156,h:96,s:r(10,0,136,76,'',' rx="4" fill="#1c1d21"')+r(16,6,124,64,'',' fill="#0a1a3c"')+t(78,26,'외부 PC (Windows)','wt b')+t(78,44,'Gemma 4 E4B IT (Q4)')+t(78,60,'Whisper small (STT)')+'<path d="M0 80 H156 L148 92 H8 Z" fill="#666"/>',p:{l:[10,38,'l']}}),
  cloud:()=>({w:150,h:80,s:'<path d="M30 72 Q4 72 8 50 Q10 32 32 34 Q38 10 66 14 Q88 2 104 24 Q132 20 136 46 Q150 52 140 68 Q134 74 120 72 Z" fill="var(--zone)" stroke="var(--ink)" stroke-width="1.5"/>'+t(75,48,'Typecast API','ik b')+t(75,64,'인터넷 음성 합성','ik m'),p:{t:[75,12,'t']}}),
  rpi:()=>({w:164,h:120,s:r(100,0,40,18,'met')+r(0,14,150,96,'pcb',' rx="6"')+r(146,22,18,18,'met')+r(150,74,12,12,'met',' rx="4"')+r(26,106,28,14,'met')+r(40,44,36,36,'blk')+t(60,34,'Raspberry Pi 4','wt b')+t(120,52,'RJ45')+t(142,36,'USB','wt','end')+t(144,84,'5V','wt','end')+t(40,100,'USB'),p:{eth:[120,0,'t'],usbR:[164,31,'r'],pwr:[162,80,'r'],usbB:[40,120,'b']}}),
  opencr:()=>({w:176,h:112,s:r(0,0,176,100,'pcb',' rx="6"')+r(0,24,12,14,'met')+r(0,74,10,12,'',' fill="#eee"')+r(22,98,16,14,'',' fill="#c0392b"')+r(52,98,16,14,'',' fill="#eee"')+r(76,98,16,14,'',' fill="#eee"')+t(102,30,'OpenCR 1.0','wt b')+t(102,48,'10A 퓨즈 · 스위치')+t(102,64,'12V 포트(1A) 금지')+t(30,92,'BAT')+t(72,92,'TTL')+t(16,35,'USB','wt','start')+t(14,84,'5V','wt','start'),p:{usb:[0,31,'l'],v5:[0,80,'l'],bat:[30,112,'b'],ttl:[60,112,'b']}}),
@@ -419,6 +410,7 @@ const D={
 const P={orin:['orin',700,56],mt65:['mt65',370,108],d435:['d435',526,396],servo:['servo',650,492],hub:['hub',820,660],lipoC:['lipo',36,600,'C · 예비 배터리'],fuse:['fuse',232,616],sw:['sw',342,602],wago:['wago',434,622],servos:['servos',470,710],mic:['mic',702,812],spk:['spk',596,858],esp:['esp',868,816],nucleo:['nucleo',1130,800],mpr:['mpr',1450,870],mpu:['gy',1450,1010],tape:['tape',1612,898],pc:['pc',1230,50],cloud:['cloud',1456,38],rpi:['rpi',1220,420],opencr:['opencr',1460,420],lds:['lds',1215,590],wheels:['wheels',1473,684],lipoA:['lipo',1310,600,'A · 터틀봇 배터리'],charge:['charge',36,830]};
 const CB={orin:'orin',mt65:'battB',lipoC:'battC',fuse:'wago',sw:'wago',wago:'wago',servo:'servo',servos:'servos',d435:'d435',hub:'hub',mic:'mic',spk:'mic',esp:'esp',nucleo:'nucleo',mpr:'mpr',mpu:'mpu',tape:'mpr',pc:'pc',cloud:'pc',rpi:'rpi',lds:'rpi',opencr:'opencr',wheels:'opencr',lipoA:'battA',charge:'battC'};
 const DR={};for(const k in P){const [d,x,y,lab]=P[k];DR[k]=Object.assign(D[d](lab),{x,y})}
+DR.wago.s=DR.wago.s.replace('x="42" y="78"','x="18" y="78"'); /* 전체 결선도에서만: 서보 선과 겹치지 않게 */
 const anc=s=>{const [c,p]=s.split('.'),o=DR[c],a=o.p[p];return[o.x+a[0],o.y+a[1],a[2]]};
 function route(f,to,mids){const A=anc(f),E=anc(to);const pts=[[A[0],A[1]]];let L=pts[0];
  for(const [m,v] of mids){L=m==='h'?[v,L[1]]:[L[0],v];pts.push(L)}
@@ -426,27 +418,27 @@ function route(f,to,mids){const A=anc(f),E=anc(to);const pts=[[A[0],A[1]]];let L
  pts.push([E[0],E[1]]);return pts.filter((p,i)=>!i||p[0]!==pts[i-1][0]||p[1]!==pts[i-1][1])}
 const W=[
  ['wB','pw','mt65.usbc','orin.dc',[['h',592],['v',336]],[['USB-C PD → 15V 트리거 (최대 45W)',1,'l']]],
- ['wA1','du','orin.a1','d435.usbc',[],[['USB 3 · 나사 잠금 C 1m',0,'l']]],
- ['wA2','dt','orin.a2','servo.usbc',[],[['USB A→C · CH343P (/dev/ttyACM0)',0,'r']]],
- ['wA3','dt','orin.a3','hub.up',[['v',438]],[['USB A-A · 데이터만',1,'a']]],
+ ['wA1','du','orin.a1','d435.usbc',[],[['USB 3 · 나사 잠금 C 1m',{x:763,y:374,a:'end'}]]],
+ ['wA2','dt','orin.a2','servo.usbc',[],[['USB A→C · CH343P',{x:824,y:400,v:1}],['/dev/ttyACM0',{x:841,y:400,v:1}]]],
+ ['wA3','dt','orin.a3','hub.up',[['v',438]],[['USB A-A · 데이터만',{x:915,y:530,a:'start'}]]],
  ['wEth','eth','orin.eth','rpi.eth',[['v',336]],[['이더넷 · 플랫 랜선 0.5m (절연)',1,'a']]],
- ['wWifi','wifi','orin.wifi','pc.l',[],[['Wi-Fi · SSH 터널',0,'a']]],
+ ['wWifi','wifi','orin.wifi','pc.l',[],[['Wi-Fi · SSH 연결',{x:1088,y:106}]]],
  ['wCloud','wifi','orin.wifi','cloud.t',[['h',1160],['v',20]],[['인터넷 HTTPS',2,'a']],[[1160,86]]],
  ['wC1','pw','lipoC.out','fuse.l',[],[]],
  ['wC2','pw','fuse.r','sw.l',[],[]],
  ['wC3','pw','sw.r','wago.in',[],[]],
- ['wSvPw','pw','wago.o1','servo.vp',[['h',578],['v',466]],[['+12V · GND · 18AWG (H1 나사 단자)',2,'a']]],
- ['wVin','pw','wago.o2','hub.vin',[['v',636]],[['+12V → VIN (18AWG)',1,'a']]],
+ ['wSvPw','pw','wago.o1','servo.vp',[['h',578],['v',466]],[['+12V · GND · 18AWG (H1 나사 단자)',{x:568,y:540,a:'end'}]]],
+ ['wVin','pw','wago.o2','hub.vin',[['v',636]],[['+12V → VIN (18AWG)',{x:744,y:629,a:'start'}]]],
  ['wSvBus1','du','servo.s1','servos.in1',[['v',662]],[['H3 서보1 (오른팔2)',1,'a']]],
  ['wSvBus2','du','servo.s2','servos.in2',[['v',682]],[['H5 서보2 (목2·왼팔2)',1,'b']]],
  ['wU1','du','hub.u1','mic.usb',[['v',790]],[]],
- ['wU2','du','hub.u2','esp.uart',[['v',796]],[['UART USB-C (확정)',1,'a']]],
+ ['wU2','du','hub.u2','esp.uart',[['v',796]],[['UART USB-C (확정)',{x:1040,y:808,a:'start'}]]],
  ['wU3','du','hub.u3','nucleo.cn1',[['v',784]],[['USB A → Mini-B',1,'a']]],
- ['wSpk','sig','mic.jst','spk.in',[],[['JST 30cm',0,'a']]],
+ ['wSpk','sig','mic.jst','spk.in',[],[['JST 30cm',{x:686,y:850}]]],
  ['wNi','dt','nucleo.stl','nucleo.mcu',[],[]],
- ['wSc1','i2c','nucleo.scl','mpr.scl',[['h',1390],['v',846]],[['CN5-10 SCL',0,'a']],[[1390,910]]],
+ ['wSc1','i2c','nucleo.scl','mpr.scl',[['h',1390],['v',846]],[['CN5-10 SCL',{x:1478,y:820,a:'end'}]],[[1390,910]]],
  ['wSc2','i2c','nucleo.scl','mpu.scl',[['h',1390],['v',978]],[]],
- ['wSd1','i2c','nucleo.sda','mpr.sda',[['h',1400],['v',838]],[['CN5-9 SDA',0,'b']],[[1400,920]]],
+ ['wSd1','i2c','nucleo.sda','mpr.sda',[['h',1400],['v',838]],[['CN5-9 SDA',{x:1490,y:820,a:'start'}]],[[1400,920]]],
  ['wSd2','i2c','nucleo.sda','mpu.sda',[['h',1400],['v',970]],[]],
  ['wV1','pw','nucleo.v33','mpr.v33',[['h',1104],['v',1160],['h',1420],['v',854]],[['CN6-4 3V3',2,'b']],[[1420,994]]],
  ['wV2','pw','nucleo.v33','mpu.vcc',[['h',1104],['v',1160],['h',1420],['v',994]],[]],
@@ -463,9 +455,10 @@ const W=[
 ];
 const sch=document.getElementById('sch');
 document.getElementById('schC').innerHTML='<defs><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>'
- +'<g class="frame-tb"><rect x="1190" y="380" width="500" height="380" rx="6" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 5"/><text x="1205" y="401" class="ik m" style="font-weight:600">터틀봇3 Waffle Pi · A 계통 (상체와는 이더넷만, GND 비연결)</text></g>'
+ +'<g class="frame-tb"><rect x="1190" y="380" width="500" height="380" rx="6" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 5"/><text x="1352" y="401" class="ik m" style="font-weight:600">터틀봇3 Waffle Pi · A 계통 (상체와는 이더넷만, GND 비연결)</text></g>'
  +Object.entries(DR).map(([k,o])=>`<g class="cp" data-c="${k}" tabindex="0" role="button" aria-label="${esc(k)} 결선 및 데이터시트 보기" transform="translate(${o.x},${o.y})">${o.s}<rect class="hit" x="-6" y="-6" width="${o.w+12}" height="${o.h+12}" rx="6"/></g>`).join('');
-const segLab=(pts,[s,i,side])=>{const a=pts[i],b=pts[i+1];if(!b)return'';const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+/* 라벨: [글자, 구간 번호, 방향] 또는 [글자, {x, y, a(정렬), v(세로)}] */
+const segLab=(pts,[s,i,side])=>{if(typeof i==="object")return `<text x="${i.x}" y="${i.y}" text-anchor="${i.a||"middle"}"${i.v?` transform="rotate(-90 ${i.x} ${i.y})"`:""}>${esc(s)}</text>`;const a=pts[i],b=pts[i+1];if(!b)return'';const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
  if(a[1]===b[1])return `<text x="${mx}" y="${side==='b'?my+16:my-7}" text-anchor="middle">${esc(s)}</text>`;
  const x=side==='l'?mx-8:mx+16;return `<text x="${x}" y="${my}" text-anchor="middle" transform="rotate(-90 ${x} ${my})">${esc(s)}</text>`};
 document.getElementById('schW').innerHTML=W.map(([id,k,f,to,mids,labs,dots])=>{const pts=route(f,to,mids);return `<g class="wire k-${k}" data-w="${id}"><path d="M${pts.map(p=>p.join(' ')).join(' L')}"/>${labs.map(l=>segLab(pts,l)).join('')}${(dots||[]).map(p=>ci(p[0],p[1],4.5,'')).join('')}</g>`}).join('');
@@ -522,7 +515,7 @@ const FL=[
   ['realsense2_camera → care_perception (/perception/people, /perception/fall)',[],['orin']]]],
  ['음성 대화',[
   ['XVF3800 마이크("모비야" 호출어·DOA) → USB-C → 허브 USB1 → Orin USB-A 3',['wU1','wA3'],['mic','hub','orin']],
-  ['Wi-Fi SSH 터널: 18083 → PC Whisper 받아쓰기, 18081 → PC Kanana 답변',['wWifi'],['orin','pc']],
+  ['Wi-Fi SSH 연결로 음성 전달 → PC Whisper small 받아쓰기 → PC Gemma 4 E4B 답변 → 답변 문장을 Orin으로',['wWifi'],['orin','pc']],
   ['인터넷 Typecast TTS → Orin → 허브 → XVF3800 5W 앰프(JST 30cm) → 스피커',['wCloud','wA3','wU1','wSpk'],['orin','cloud','hub','mic','spk']]]],
  ['이동',[
   ['care_navigation(Nav2)이 /cmd_vel 발행 (가감속 제한, 다각형 footprint)',[],['orin']],
@@ -625,7 +618,7 @@ const BD={
    ['USB-A 4','a4','none','여분','','','','디버깅용 (허브 미도착 시 XVF3800 임시 시험)','N'],
    ['USB-C','usbc','none','여분 · 전원 입력 불가','','','','','N'],
    ['RJ45','eth','eth','라즈베리파이 4','rpi','RJ45','플랫 랜선 0.5m','ROS 2 토픽 · 이더넷 절연으로 A 계통 GND와 분리','N'],
-   ['Wi-Fi','wifi','wifi','외부 PC','pc','Wi-Fi','SSH 터널','127.0.0.1:18081 → Kanana, :18083 → Whisper','G'],
+   ['Wi-Fi','wifi','wifi','외부 PC','pc','Wi-Fi','SSH 연결','마이크 음성 → PC, Gemma 4 답변 문장 ← PC (PR #27)','G'],
    ['Wi-Fi (인터넷)','wifi','wifi','Typecast API','','HTTPS','인터넷','음성 합성 (TTS)','G','cloud'],
    ['40핀 헤더 UART','','none','사용 안 함','','','','MCU는 USB 시리얼 (/dev/mobi_body, /dev/mobi_face)','G']
   ]
@@ -911,19 +904,19 @@ const BD={
  },
  pc:{
   t:'외부 PC (Windows)',
-  s:'Kanana LLM · Whisper STT · SSH 터널',
+  s:'Gemma 4 E4B IT (대화·장면 이해) · Whisper small (STT) · SSH 연결',
   d:'pc', status:['외부 장비 (Wi-Fi)','info'],
   spec:{
    vin:'상용 AC 전원 (로봇 배터리 미사용)',
    iNom:'로봇 전력 예산 외 (외부 GPU PC 실행)',
-   iMax:'Orin 부하 절감을 위해 LLM·STT 오프로딩 (PR #12/#20)',
-   supply:'로봇과 Wi-Fi SSH 역방향 터널 통신 (방화벽 로컬 전용, PR #20).'
+   iMax:'Orin 부하 절감을 위해 Gemma·Whisper를 PC GPU에서 실행 (PR #27)',
+   supply:'PC가 Wi-Fi SSH로 Orin에 접속해 음성·답변을 주고받음. Gemma 서버는 PC 내부(127.0.0.1) 임시 포트만 사용하므로 고정 포트 터널이 필요 없음.'
   },
   docs:[
    {label:'GitHub carebot-team/care-robot',url:'https://github.com/carebot-team/care-robot'}
   ],
   rows:[
-   ['Wi-Fi','l','wifi','Jetson Orin','orin','Wi-Fi','SSH 터널','Orin :18081 → 8081(Kanana), :18083 → 8082(Whisper)','G'],
+   ['Wi-Fi','l','wifi','Jetson Orin','orin','Wi-Fi','SSH 연결','마이크 음성 → PC Whisper → Gemma 4 → 답변 문장 → Orin (고정 포트 없음)','G'],
    ['대시보드','','none','브라우저 127.0.0.1:18090','','','','얼굴 등록(RegisterFace) · 상태 확인','G']
   ]
  }
@@ -999,7 +992,7 @@ rows('topics',[['/perception/people','PersonArray','perception → emotion, inte
 rows('cmds',[['0x01','HEARTBEAT','Orin → 둘 다','500ms마다'],['0x02','HELLO','Orin → 둘 다','포트 연 직후 장치 확인'],['0x80','ACK','MCU → Orin','받은 SEQ + 결과'],['0x81','STATUS','MCU → Orin','1초마다 상태'],['0x82','HELLO_REPLY','MCU → Orin','장치(1 화면, 2 바디)·버전'],['0x10','SET_EXPRESSION','Orin → ESP32','표정 번호 0~16'],['0x11','SET_EYE_GAZE','Orin → ESP32','눈동자 방향 (선택)'],['0x90','HEAD_TOUCH','ESP32 → Orin','닿음·움직임·뗌 + 좌표'],['0x20','SET_IMU_STREAM','Orin → Nucleo','IMU 스트리밍 0~50Hz'],['0xA0','BODY_TOUCH','Nucleo → Orin','닿은 전극 비트'],['0xA1','BODY_EVENT','Nucleo → Orin','들림·내려놓음·기울어짐'],['0xA2','IMU_SAMPLE','Nucleo → Orin','가속도·자이로 원시값']]);
 document.getElementById('lays').innerHTML=[['머리','ESP32-S3 화면, RealSense D435','목 서보 2개 위 (06 머리 프레임)'],['4층','XVF3800 마이크, 목 좌우·끄덕임 서보','층 틈 35mm · 뒤로 ~21mm 돌출'],['3층','Nucleo + MPU-6050, 어깨 1축 서보 2개','바깥: 어깨 2축 서보와 팔, 서보 어댑터(16 거치판)'],['2층','Jetson Orin, MPR121','앞 끝 바깥: 스피커 4Ω 5W(08a)'],['1층','B 보조배터리, C 배터리, 퓨즈·WAGO(17)','뒤 끝 바깥: USB 허브 HUB-4U(09 거치대)'],['바닥','TurtleBot3 Waffle Pi','A 배터리, 라즈베리파이, OpenCR, 라이다, 바퀴',1]].map(l=>`<div class="lay${l[3]?' base':''}"><b>${esc(l[0])}</b><div>${esc(l[1])}<small>${esc(l[2])}</small></div></div>`).join('');
 document.getElementById('cards').innerHTML=[['서보 어댑터(3층 뒤 바깥) ↔ C 배터리(1층)','18AWG 전원선 + 단자 1000µF 25V 콘덴서(극성 확인). 서보 버스는 H3(오른팔 2축)·H5(목 2축+90cm→왼팔 2축)로 분산 배선.'],['Nucleo(3층)와 MPR121(2층)이 다른 층','I2C·전원·IRQ 점퍼선이 층을 건너갑니다. 길이를 실물로 재야 합니다.'],['USB 허브는 1층 뒤 바깥','허브에서 3층 Nucleo, 4층 마이크, 머리 화면까지 USB 케이블이 올라갑니다.'],['목을 지나는 선','D435 USB 3(나사 잠금 1m), 화면 UART USB, 목 서보 버스. 좌우 ±60° 회전 여유 길이 확보.']].map(c=>`<div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('');
-rows('repoRows',[['ros2_ws/src/care_hardware/','Jetson Orin','serial_bridge(PR #21) · servo_node(PR #23 머지, 실서보 CH343P /dev/ttyACM0 연동 예정)'],['ros2_ws/src/care_emotion/','Jetson Orin','fall_response · touch_emotion(PR #22 머지)'],['ros2_ws/src/care_perception/','Jetson Orin','people_tracker · realsense_fall · gazebo_fall'],['ros2_ws/src/care_interaction/','Jetson Orin','대화 노드 · 대시보드 · 얼굴 등록 액션'],['AI/gemma/ & AI/*.cmd','Orin + 외부 PC','Kanana·Whisper 서버, ReSpeaker XVF3800 호출어·방향 감지(PR #30)'],['firmware/esp32_face/','ESP32-S3','LVGL 9.5.0 표정 17종 실물 확인(PR #29), PC 시뮬레이터'],['firmware/nucleo_body/','Nucleo-F411RE','FreeRTOS 4태스크 설계 머지(PR #24), MPU-6050 먼저 구현'],['rl_training/, gazebo_world/','외부 GPU PC','월드모델·강화학습(PR #14), Gazebo 시뮬레이션(PR #16)'],['cad/','3D 프린터 (외주)','OpenSCAD 부품 01~18 (실측 후 외주 일괄 주문)'],['docs/','사람','토픽 약속, 시리얼 명령표']]);
+rows('repoRows',[['ros2_ws/src/care_hardware/','Jetson Orin','serial_bridge(PR #21) · servo_node(PR #23 머지, 실서보 CH343P /dev/ttyACM0 연동 예정)'],['ros2_ws/src/care_emotion/','Jetson Orin','fall_response · touch_emotion(PR #22 머지)'],['ros2_ws/src/care_perception/','Jetson Orin','people_tracker · realsense_fall · gazebo_fall'],['ros2_ws/src/care_interaction/','Jetson Orin','대화 노드 · 대시보드 · 얼굴 등록 액션'],['AI/legacy/','Orin + 외부 PC','이전 구성 보관: Kanana 대화 서버, Qwen3-VL 비전 서버. Gemma 실행에는 필요 없음(PR #27)'],['AI/gemma/','Orin + 외부 PC','Gemma 4 E4B IT(Q4 + Q LoRA) 대화·저장 사진 장면 이해, Whisper small, Typecast(PR #27) · XVF3800 호출어·방향 감지(AI 브랜치, PR #30)'],['firmware/esp32_face/','ESP32-S3','LVGL 9.5.0 표정 17종 실물 확인(PR #29), PC 시뮬레이터'],['firmware/nucleo_body/','Nucleo-F411RE','FreeRTOS 4태스크 설계 머지(PR #24), MPU-6050 먼저 구현'],['rl_training/, gazebo_world/','외부 GPU PC','월드모델·강화학습(PR #14), Gazebo 시뮬레이션(PR #16)'],['cad/','3D 프린터 (외주)','OpenSCAD 부품 01~18 (실측 후 외주 일괄 주문)'],['docs/','사람','토픽 약속, 시리얼 명령표']]);
 document.getElementById('todo').innerHTML=[
  '[긴급] 오린 서보 코드 6축 전류 차단값 합계 6.8A → 5.0A 이하로 하향 (어댑터 내장 퓨즈 없음, FAQ 5A / 회로도 6A)',
  '[필수] 실서보 포트를 /dev/ttyUSB0 → /dev/ttyACM0(CH343P) 또는 /dev/serial/by-id · udev 고정 이름으로 변경',
