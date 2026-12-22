@@ -61,10 +61,12 @@ figure{margin:0}figcaption{font-size:14px;color:var(--mute);padding:8px 4px 2px}
 .wire path{fill:none;transition:opacity .2s}
 .wire text{font-size:13px;fill:var(--mute);font-family:Inter,"Noto Sans KR",sans-serif;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 .wire circle{fill:var(--ink)}
+.va rect{fill:#fff;stroke:var(--blue);stroke-width:1.5}.k-pw .va rect{stroke:var(--pow)}
+.wire .va text{font-size:12.5px;font-weight:700;stroke:none}
 .k-pw path{stroke:var(--pow);stroke-width:3.5}.k-pw text{fill:var(--pow)}.k-pw circle{fill:var(--pow)}
 .k-gnd path{stroke:var(--ink);stroke-width:2.5}
 .k-dt path{stroke:var(--blue);stroke-width:2.5;stroke-dasharray:7 5}.k-dt text{fill:var(--blue)}
-.k-du path{stroke:var(--blue);stroke-width:5}.k-du text{fill:var(--blue)}
+.k-du path{stroke:var(--blue);stroke-width:5}.k-du circle{fill:var(--blue)}.k-du text{fill:var(--blue)}
 .k-i2c path{stroke:var(--i2c);stroke-width:2.5}.k-i2c text{fill:var(--i2c)}.k-i2c circle{fill:var(--i2c)}
 .k-eth path{stroke:var(--mute);stroke-width:4.5}
 .k-wifi path{stroke:var(--mute);stroke-width:2.2;stroke-dasharray:3 5}
@@ -186,7 +188,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 <b>2026-12-22 최신 회로·문서 반영 사항</b>
 <ul>
 <li><b>Bus Servo Adapter (A) 회로도 검증:</b> 보드 내장 퓨즈·eFuse 없음 (<code>M1 AO4407</code>은 H1 역전압 보호, <code>D5 SMAJ15CA</code>는 15V 서지 보호). 물리 허용 한계 <b>회로도 <code>MAX:6A</code> / FAQ <code>5A</code></b> → 오린 서보 코드 6축 차단값 합계(<b>6.8A → 5A 이하</b>) 하향 필요.</li>
-<li><b>어댑터 포트·배선 수정:</b> 전원 입력은 <code>DC1</code>(~3A, 보호 없음) 금지 → <b><code>H1</code> 나사 단자(10A) + 1000µF 25V</b> 사용. 서보 6개는 <b><code>H3(오른팔 2축)</code> + <code>H5(목 2축·왼팔 2축)</code></b> 2포트 분산. USB 칩 <b><code>CH343P</code></b>는 리눅스 <b><code>/dev/ttyACM0</code></b> 인식 (기본값 <code>/dev/ttyUSB0</code> 수정).</li>
+<li><b>어댑터 포트·배선 수정:</b> 전원 입력은 <code>DC1</code>(~3A, 보호 없음) 금지 → <b><code>H1</code> 나사 단자(10A) + 1000µF 25V</b> 사용. 서보 6개는 <b><code>H3(목 2축)</code> + <code>H5(좌우 팔 4축)</code></b> 2포트 분산. USB 칩 <b><code>CH343P</code></b>는 리눅스 <b><code>/dev/ttyACM0</code></b> 인식 (기본값 <code>/dev/ttyUSB0</code> 수정).</li>
 <li><b>펌웨어·부품 현황:</b> ESP32 화면 <b><code>UART</code> 쪽 USB-C 확정</b> 및 17종 표정 실물 확인(PR #29), Nucleo <b>FreeRTOS 4태스크 설계 머지</b>(PR #24), XVF3800 호출어·방향 감지 추가(AI 브랜치, PR #30), 구매 부품 <b>18/22 도착</b>(미도착: HUB-4U, MPR121, 18AWG 전선, 열수축 튜브).</li>
 <li><b>AI 모델 변경:</b> 대화·장면 이해를 Kanana·Qwen3-VL에서 <b>Gemma 4 E4B IT</b> 하나로 전환(PR #27). PC에서 Gemma와 Whisper small을 실행하고, 음성 합성은 Typecast 유지. 장면 이해는 아직 저장 사진 시험 단계이며 실시간 카메라·로봇 제어에는 연결 전.</li>
 </ul>
@@ -212,7 +214,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 </svg>
 </div>
 <div class="legend" id="schLegend"></div>
-<figcaption>점은 선이 갈라지는 곳이고, 점 없이 지나가는 교차는 이어진 것이 아닙니다. 전원선은 +와 GND 두 가닥을 한 줄로 그렸습니다. 서보 6개는 어댑터(A)의 H3(서보1)·H5(서보2) 두 포트에 분산 배선합니다.</figcaption>
+<figcaption>점은 선이 갈라지는 곳이고, 점 없이 지나가는 교차는 이어진 것이 아닙니다. 전원선은 +와 GND 두 가닥을 한 줄로 그렸습니다. 서보는 어댑터(A)의 H3에 목 2축, H5에 좌우 팔 4축을 연결합니다.<br><b>V·A 표시:</b> 둥근 표는 그 전선의 전압과 최대 전류(≤)입니다. 11.1V는 3S 배터리 직결 전압으로 실제 9.9~12.6V이고, 부품 이름의 12V와 같은 계통입니다. 전류는 부하표 피크를 옮긴 추정치라 실측으로 확인해야 하며, H3·H5 값은 서보 보호 전류를 축당 약 0.8A로 낮춘 경우입니다(현재 설정 합계 6.8A).</figcaption>
 </figure>
 <ol class="steps cols" id="fSteps" style="margin-top:14px"></ol>
 </div></section>
@@ -372,7 +374,7 @@ const D={
  wago:()=>{let s='';[0,34].forEach((y,j)=>{s+=r(0,y,84,26,'',' rx="3" fill="#eef0f3" stroke="#9aa0a8"');[6,32,58].forEach(x=>s+=r(x,y+3,20,9,'',' rx="2" fill="#f28c28"'));s+=t(42,y+23,j?'− GND':'+ 12V','ik','middle',' style="font-size:11px;fill:#222;font-weight:700"')});s+=t(42,78,'WAGO 221 ×2','ik');return{w:84,h:82,s,p:{in:[0,13,'l'],o1:[84,6,'r'],o2:[84,20,'r']}}},
  hub:()=>({w:260,h:112,s:r(0,10,260,92,'',' rx="6" fill="#4a505a" stroke="#2b2f36"')+r(10,0,46,16,'grn',' rx="2"')+ci(22,8,5,'#d0d4da')+ci(44,8,5,'#d0d4da')+r(70,1,30,12,'met')+r(116,0,22,14,'blk',' rx="3"')+[28,88,148,208].map(x=>r(x,100,30,12,'met')).join('')+t(33,30,'VIN GND')+t(85,30,'업스트림')+t(127,30,'DC(×)')+t(130,56,'USB 허브 HUB-4U','wt b')+t(130,72,'12V → 5V · 포트 2A / 합 5A')+[0,1,2,3].map(i=>t(43+60*i,93,'USB'+(i+1))).join(''),p:{vin:[22,0,'t'],gnd:[44,0,'t'],up:[85,0,'t'],dc:[127,0,'t'],u1:[43,112,'b'],u2:[103,112,'b'],u3:[163,112,'b'],u4:[223,112,'b']}}),
  servo:()=>({w:194,h:122,s:r(0,10,194,102,'pcb',' rx="4"')+r(10,0,22,14,'blk',' rx="3"')+r(44,0,46,16,'grn',' rx="2"')+ci(55,8,5,'#d0d4da')+ci(79,8,5,'#d0d4da')+r(142,2,30,12,'met',' rx="5"')+r(16,108,34,12,'',' fill="#eee"')+r(66,108,34,12,'',' fill="#eee"')+r(132,108,42,10,'blk')+t(21,30,'DC1(×)')+t(67,30,'H1 +  −')+t(157,30,'CH343P')+t(97,52,'Bus Servo Adapter (A)','wt b')+t(97,68,'MAX:6A / FAQ 5A · 퓨즈 없음!','wt','middle',' style="fill:#ffd54f;font-weight:700"')+t(97,84,'AO4407(역전압만) · 1000µF')+t(33,103,'H3 서보1')+t(83,103,'H5 서보2')+t(153,103,'H2 UART'),p:{dc:[21,0,'t'],vp:[55,0,'t'],vn:[79,0,'t'],usbc:[157,0,'t'],s1:[33,122,'b'],s2:[83,122,'b'],uart:[153,122,'b']}}),
- servos:()=>({w:270,h:76,s:[0,1,2,3,4,5].map(i=>{const x=10+42*i+(i>=2?8:0);const col=i<2?'#294c7a':'#1c1d21';return r(x,0,34,28,'',' rx="3" fill="'+col+'" stroke="#6b7280"')+ci(x+17,14,6,'#9ca3af')+((i===0||(i>=2&&i<5))?`<path d="M${x+34} 14 H${x+42}" stroke="#d0d4da" stroke-width="3"/>`:'')+t(x+17,44,['오1','오2','목↔','목↕','왼1','왼2'][i],'ik')}).join('')+t(10,64,'STS3215 12V ×6 · H3(오른팔2) + H5(목2·왼팔2) 분산 · 차단합 ≤5A','ik m','start'),p:{in1:[27,0,'t'],in2:[119,0,'t']}}),
+ servos:()=>({w:292,h:76,s:[0,1,2,3,4,5].map(i=>{const x=10+42*i+14*Math.floor(i/2);const col=i<2?'#1c1d21':'#294c7a';return r(x,0,34,28,'',' rx="3" fill="'+col+'" stroke="#6b7280"')+ci(x+17,14,6,'#9ca3af')+(i%2===0?`<path d="M${x+34} 14 H${x+42}" stroke="#d0d4da" stroke-width="3"/>`:'')+t(x+17,44,['목↔','목↕','왼1','왼2','오1','오2'][i],'ik')}).join('')+t(10,64,'STS3215 12V ×6 · 차단합 ≤5A','ik m','start'),p:{in1:[27,0,'t'],in2:[125,0,'t'],in3:[223,0,'t']}}),
  d435:()=>({w:204,h:54,s:r(0,0,196,54,'',' rx="27" fill="#2a2d33" stroke="#5a5e66"')+[[40,10],[78,8],[120,12],[158,8]].map(([x,rr])=>ci(x,22,rr,'#09090b',' stroke="#6a6e76"')).join('')+t(98,47,'RealSense D435')+r(194,20,10,14,'met',' rx="3"'),p:{usbc:[204,27,'r']}}),
  esp:()=>({w:230,h:172,s:r(56,0,30,12,'met',' rx="5"')+r(146,0,30,12,'met',' rx="5"')+r(0,8,230,140,'',' rx="8" fill="#111" stroke="#444"')+t(71,24,'USB(×)')+t(161,24,'UART(확정)','wt','middle',' style="fill:#6ee7b7;font-weight:700"')+r(14,32,202,104,'',' fill="#0a1a3c"')+r(62,60,40,46,'',' rx="15" fill="#4aa8ff"')+r(128,60,40,46,'',' rx="15" fill="#4aa8ff"')+t(115,166,'ESP32-S3-Touch-LCD-4.3','ik'),p:{usb:[71,0,'t'],uart:[161,0,'t']}}),
  mic:()=>({w:146,h:172,s:r(60,10,26,14,'met',' rx="5"')+ci(73,85,62,'#1b1b1e',' stroke="#555"')+ci(73,85,46,'none',' stroke="#4aa8ff" stroke-width="3" stroke-dasharray="6 5"')+[45,135,225,315].map(a=>ci((73+54*Math.cos(rad(a))).toFixed(1),(85+54*Math.sin(rad(a))).toFixed(1),4,'#999')).join('')+r(2,80,14,12,'',' fill="#eee"')+ci(140,86,5,'#888')+t(73,82,'XVF3800','wt b')+t(73,100,'4마이크·AEC·DOA')+t(73,166,'Seeed XVF3800 마이크','ik'),p:{usb:[73,10,'t'],jst:[2,86,'l'],aux:[144,86,'r']}}),
@@ -407,20 +409,19 @@ const D={
 };
 
 /* 전체 결선도 배치 */
-const P={orin:['orin',700,56],mt65:['mt65',370,108],d435:['d435',526,396],servo:['servo',650,492],hub:['hub',820,660],lipoC:['lipo',36,600,'C · 예비 배터리'],fuse:['fuse',232,616],sw:['sw',342,602],wago:['wago',434,622],servos:['servos',470,710],mic:['mic',702,812],spk:['spk',596,858],esp:['esp',868,816],nucleo:['nucleo',1130,800],mpr:['mpr',1450,870],mpu:['gy',1450,1010],tape:['tape',1612,898],pc:['pc',1230,50],cloud:['cloud',1456,38],rpi:['rpi',1220,420],opencr:['opencr',1460,420],lds:['lds',1215,590],wheels:['wheels',1473,684],lipoA:['lipo',1310,600,'A · 터틀봇 배터리'],charge:['charge',36,830]};
+const P={orin:['orin',700,56],mt65:['mt65',370,108],d435:['d435',526,396],servo:['servo',650,492],hub:['hub',820,660],lipoC:['lipo',36,600,'C · 예비 배터리'],fuse:['fuse',232,616],sw:['sw',342,602],wago:['wago',434,622],servos:['servos',510,730],mic:['mic',702,812],spk:['spk',596,858],esp:['esp',868,816],nucleo:['nucleo',1130,800],mpr:['mpr',1450,870],mpu:['gy',1450,1010],tape:['tape',1612,898],pc:['pc',1230,50],cloud:['cloud',1456,38],rpi:['rpi',1220,420],opencr:['opencr',1460,420],lds:['lds',1215,590],wheels:['wheels',1473,684],lipoA:['lipo',1310,600,'A · 터틀봇 배터리'],charge:['charge',36,830]};
 const CB={orin:'orin',mt65:'battB',lipoC:'battC',fuse:'wago',sw:'wago',wago:'wago',servo:'servo',servos:'servos',d435:'d435',hub:'hub',mic:'mic',spk:'mic',esp:'esp',nucleo:'nucleo',mpr:'mpr',mpu:'mpu',tape:'mpr',pc:'pc',cloud:'pc',rpi:'rpi',lds:'rpi',opencr:'opencr',wheels:'opencr',lipoA:'battA',charge:'battC'};
 const DR={};for(const k in P){const [d,x,y,lab]=P[k];DR[k]=Object.assign(D[d](lab),{x,y})}
-DR.wago.s=DR.wago.s.replace('x="42" y="78"','x="18" y="78"'); /* 전체 결선도에서만: 서보 선과 겹치지 않게 */
 const anc=s=>{const [c,p]=s.split('.'),o=DR[c],a=o.p[p];return[o.x+a[0],o.y+a[1],a[2]]};
 function route(f,to,mids){const A=anc(f),E=anc(to);const pts=[[A[0],A[1]]];let L=pts[0];
  for(const [m,v] of mids){L=m==='h'?[v,L[1]]:[L[0],v];pts.push(L)}
  if(E[2]==='t'||E[2]==='b'){if(L[0]!==E[0])pts.push([E[0],L[1]])}else if(L[1]!==E[1])pts.push([L[0],E[1]]);
  pts.push([E[0],E[1]]);return pts.filter((p,i)=>!i||p[0]!==pts[i-1][0]||p[1]!==pts[i-1][1])}
 const W=[
- ['wB','pw','mt65.usbc','orin.dc',[['h',592],['v',336]],[['USB-C PD → 15V 트리거 (최대 45W)',1,'l']]],
+ ['wB','pw','mt65.usbc','orin.dc',[['h',592],['v',336]],[['USB-C PD → 15V 트리거 (최대 45W)',{x:584,y:243,v:1}]]],
  ['wA1','du','orin.a1','d435.usbc',[],[['USB 3 · 나사 잠금 C 1m',{x:763,y:374,a:'end'}]]],
- ['wA2','dt','orin.a2','servo.usbc',[],[['USB A→C · CH343P',{x:824,y:400,v:1}],['/dev/ttyACM0',{x:841,y:400,v:1}]]],
- ['wA3','dt','orin.a3','hub.up',[['v',438]],[['USB A-A · 데이터만',{x:915,y:530,a:'start'}]]],
+ ['wA2','dt','orin.a2','servo.usbc',[],[['USB A→C · CH343P',{x:824,y:400,v:1}],['/dev/ttyACM0 · 5V 0.02A',{x:841,y:400,v:1}]]],
+ ['wA3','dt','orin.a3','hub.up',[['v',438]],[['USB A-A · 데이터만 (5V 안 씀)',{x:915,y:530,a:'start'}]]],
  ['wEth','eth','orin.eth','rpi.eth',[['v',336]],[['이더넷 · 플랫 랜선 0.5m (절연)',1,'a']]],
  ['wWifi','wifi','orin.wifi','pc.l',[],[['Wi-Fi · SSH 연결',{x:1088,y:106}]]],
  ['wCloud','wifi','orin.wifi','cloud.t',[['h',1160],['v',20]],[['인터넷 HTTPS',2,'a']],[[1160,86]]],
@@ -428,19 +429,20 @@ const W=[
  ['wC2','pw','fuse.r','sw.l',[],[]],
  ['wC3','pw','sw.r','wago.in',[],[]],
  ['wSvPw','pw','wago.o1','servo.vp',[['h',578],['v',466]],[['+12V · GND · 18AWG (H1 나사 단자)',{x:568,y:540,a:'end'}]]],
- ['wVin','pw','wago.o2','hub.vin',[['v',636]],[['+12V → VIN (18AWG)',{x:744,y:629,a:'start'}]]],
- ['wSvBus1','du','servo.s1','servos.in1',[['v',662]],[['H3 서보1 (오른팔2)',1,'a']]],
- ['wSvBus2','du','servo.s2','servos.in2',[['v',682]],[['H5 서보2 (목2·왼팔2)',1,'b']]],
+ ['wVin','pw','wago.o2','hub.vin',[['v',636]],[['+12V → VIN (18AWG)',{x:744,y:624,a:'start'}]]],
+ ['wSvBus1','du','servo.s1','servos.in1',[['v',662]],[['H3 목 2축',{x:546,y:688,a:'start'}]]],
+ ['wSvBus2','du','servo.s2','servos.in2',[['v',706]],[['H5 좌우 팔',{x:742,y:664,a:'start'}]],[[733,706]]],
+ ['wSvBus3','du','servo.s2','servos.in3',[],[]],
  ['wU1','du','hub.u1','mic.usb',[['v',790]],[]],
  ['wU2','du','hub.u2','esp.uart',[['v',796]],[['UART USB-C (확정)',{x:1040,y:808,a:'start'}]]],
  ['wU3','du','hub.u3','nucleo.cn1',[['v',784]],[['USB A → Mini-B',1,'a']]],
- ['wSpk','sig','mic.jst','spk.in',[],[['JST 30cm',{x:686,y:850}]]],
+ ['wSpk','sig','mic.jst','spk.in',[],[['JST 30cm · ≤1.1A',{x:670,y:848}]]],
  ['wNi','dt','nucleo.stl','nucleo.mcu',[],[]],
  ['wSc1','i2c','nucleo.scl','mpr.scl',[['h',1390],['v',846]],[['CN5-10 SCL',{x:1478,y:820,a:'end'}]],[[1390,910]]],
  ['wSc2','i2c','nucleo.scl','mpu.scl',[['h',1390],['v',978]],[]],
- ['wSd1','i2c','nucleo.sda','mpr.sda',[['h',1400],['v',838]],[['CN5-9 SDA',{x:1490,y:820,a:'start'}]],[[1400,920]]],
+ ['wSd1','i2c','nucleo.sda','mpr.sda',[['h',1400],['v',838]],[['CN5-9 SDA · 3.3V 신호',{x:1490,y:820,a:'start'}]],[[1400,920]]],
  ['wSd2','i2c','nucleo.sda','mpu.sda',[['h',1400],['v',970]],[]],
- ['wV1','pw','nucleo.v33','mpr.v33',[['h',1104],['v',1160],['h',1420],['v',854]],[['CN6-4 3V3',2,'b']],[[1420,994]]],
+ ['wV1','pw','nucleo.v33','mpr.v33',[['h',1104],['v',1160],['h',1420],['v',854]],[['CN6-4 3V3 · 3.3V 약 5mA',2,'b']],[[1420,994]]],
  ['wV2','pw','nucleo.v33','mpu.vcc',[['h',1104],['v',1160],['h',1420],['v',994]],[]],
  ['wG1','gnd','nucleo.gnd','mpr.gnd',[['h',1117],['v',1150],['h',1410],['v',830]],[['CN6-6 GND',2,'a']],[[1410,986],[1410,962]]],
  ['wG2','gnd','nucleo.gnd','mpu.gnd',[['h',1117],['v',1150],['h',1410],['v',986]],[]],
@@ -448,11 +450,16 @@ const W=[
  ['wAdd','gnd','mpr.add','mpr.gnd',[['v',862]],[],[[1575,862]]],
  ['wEl','sig','mpr.el','tape.l',[],[]],
  ['wRo','dt','rpi.usbR','opencr.usb',[],[]],
- ['wOp','pw','opencr.v5','rpi.pwr',[],[['5V (최대 4A)',0,'b']]],
+ ['wOp','pw','opencr.v5','rpi.pwr',[],[]],
  ['wLds','du','rpi.usbB','lds.usb',[],[]],
  ['wTtl','du','opencr.ttl','wheels.in',[],[]],
  ['wBatA','pw','lipoA.out','opencr.bat',[],[]]
 ];
+/* 전선별 전압 · 최대 전류: [글자, x, y] */
+const VA={wB:['15V ≤3A',662,336],wA1:['5V ≤0.7A',728,352],wC1:['11.1V ≤6A',248,592],wSvPw:['11.1V ≤5A',641,466],wVin:['11.1V ≤0.9A',790,637],
+ wSvBus1:['11.1V ≤1.6A',610,662],wSvBus2:['11.1V ≤3.2A',733,682],wU1:['5V ≤1.0A',819,790],wU2:['5V ≤0.5A',976,797],wU3:['5V ≤0.2A',1207,784],
+ wOp:['5V ≤1.8A',1421,519],wLds:['5V ≤0.4A',1260,564],wTtl:['11.1V ≤4.2A',1520,668],wBatA:['11.1V ≤5A',1434,584]};
+const vaTag=id=>{const v=VA[id];if(!v)return'';const w=v[0].length*7.1+12;return `<g class="va"><rect x="${(v[1]-w/2).toFixed(1)}" y="${v[2]-9.5}" width="${w.toFixed(1)}" height="19" rx="9.5"/><text x="${v[1]}" y="${v[2]+4.3}" text-anchor="middle">${esc(v[0])}</text></g>`};
 const sch=document.getElementById('sch');
 document.getElementById('schC').innerHTML='<defs><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>'
  +'<g class="frame-tb"><rect x="1190" y="380" width="500" height="380" rx="6" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 5"/><text x="1352" y="401" class="ik m" style="font-weight:600">터틀봇3 Waffle Pi · A 계통 (상체와는 이더넷만, GND 비연결)</text></g>'
@@ -461,7 +468,8 @@ document.getElementById('schC').innerHTML='<defs><marker id="ahc" viewBox="0 0 1
 const segLab=(pts,[s,i,side])=>{if(typeof i==="object")return `<text x="${i.x}" y="${i.y}" text-anchor="${i.a||"middle"}"${i.v?` transform="rotate(-90 ${i.x} ${i.y})"`:""}>${esc(s)}</text>`;const a=pts[i],b=pts[i+1];if(!b)return'';const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
  if(a[1]===b[1])return `<text x="${mx}" y="${side==='b'?my+16:my-7}" text-anchor="middle">${esc(s)}</text>`;
  const x=side==='l'?mx-8:mx+16;return `<text x="${x}" y="${my}" text-anchor="middle" transform="rotate(-90 ${x} ${my})">${esc(s)}</text>`};
-document.getElementById('schW').innerHTML=W.map(([id,k,f,to,mids,labs,dots])=>{const pts=route(f,to,mids);return `<g class="wire k-${k}" data-w="${id}"><path d="M${pts.map(p=>p.join(' ')).join(' L')}"/>${labs.map(l=>segLab(pts,l)).join('')}${(dots||[]).map(p=>ci(p[0],p[1],4.5,'')).join('')}</g>`}).join('');
+document.getElementById('schW').innerHTML=W.map(([id,k,f,to,mids,labs,dots])=>{const pts=route(f,to,mids);return `<g class="wire k-${k}" data-w="${id}"><path d="M${pts.map(p=>p.join(' ')).join(' L')}"/>${labs.map(l=>segLab(pts,l)).join('')}${(dots||[]).map(p=>ci(p[0],p[1],4.5,'')).join('')}</g>`}).join('')
+ +W.filter(w=>VA[w[0]]).map(w=>`<g class="wire k-${w[1]}" data-w="${w[0]}">${vaTag(w[0])}</g>`).join('');
 const KIND={pw:'전원 (+12V·5V·3V3)',gnd:'GND',du:'USB/버스 (데이터+전원)',dt:'USB 데이터만',i2c:'I2C (3.3V)',eth:'이더넷 (절연)',wifi:'Wi-Fi · 인터넷',sig:'신호 · 오디오 · 전극',none:'사용 안 함'};
 const sw=k=>`<svg width="34" height="10" class="wire k-${k}" aria-hidden="true"><path d="M2 5H32"/></svg>`;
 document.getElementById('schLegend').innerHTML=['pw','gnd','du','dt','i2c','eth','wifi','sig'].map(k=>`<span>${sw(k)}${esc(KIND[k])}</span>`).join('');
@@ -483,7 +491,7 @@ const FL=[
   ['토글 스위치 20A (비상 정지 — 서보와 허브 함께 차단, 바퀴 A는 유지)',['wC2'],['fuse','sw']],
   ['WAGO 221-413 (+, −) 두 개에서 18AWG 실리콘 전선으로 별형 분기',['wC3'],['sw','wago']],
   ['① 서보 어댑터(A) H1 나사 단자(+1000µF 25V, AO4407 역전압 보호, 내장 퓨즈 없음!)',['wSvPw'],['wago','servo']],
-  ['H3(오른팔 2축) + H5(목 2축·왼팔 2축) 2포트 분산. 6축 차단합 ≤5A 권장(회로도 6A/FAQ 5A)',['wSvBus1','wSvBus2'],['servo','servos']],
+  ['H3(목 2축, ≤1.6A) + H5(좌우 팔 4축, ≤3.2A) 2포트 분산. 6축 차단합 ≤5A 권장(회로도 6A/FAQ 5A)',['wSvBus1','wSvBus2','wSvBus3'],['servo','servos']],
   ['② 허브 HUB-4U VIN/GND 나사 단자(7~36V) → 내부 5V 강압(포트당 2A, 합계 5A)',['wVin'],['wago','hub']],
   ['허브 USB1~3 5V → XVF3800(피크 5W), ESP32 화면(2.5W), Nucleo CN1(1W) — 피크 1.7A',['wU1','wU2','wU3','wSpk'],['hub','mic','spk','esp','nucleo']],
   ['Nucleo 3.3V LDO → CN6-4 3V3 → MPR121(3.3V 전용)·MPU-6050, CN6-6 GND 공통',['wV1','wV2','wG1','wG2','wAd0','wAdd'],['nucleo','mpr','mpu']]]],
@@ -508,7 +516,7 @@ const FL=[
  ['몸짓·시선 → 서보',[
   ['care_hardware servo_node가 gesture·gaze로 6축 목표 각도 계산 (120°/s 제한)',[],['orin']],
   ['Orin USB-A 2 → 어댑터 USB-C (CH343P → /dev/ttyACM0, 1Mbps 데이터만)',['wA2'],['orin','servo']],
-  ['H3(오른팔 2축)·H5(목 2축·왼팔 2축) 3핀 반이중 버스로 STS3215 ×6 구동',['wSvBus1','wSvBus2'],['servo','servos']]]],
+  ['H3(목 2축)·H5(좌우 팔 4축) 3핀 반이중 버스로 STS3215 ×6 구동',['wSvBus1','wSvBus2','wSvBus3'],['servo','servos']]]],
  ['카메라',[
   ['D435가 컬러·정렬 깊이 촬영 (640×480@15fps)',[],['d435']],
   ['D435 USB-C → 나사 잠금 케이블 1m(목 통과) → Orin USB-A 1 (허브 금지)',['wA1'],['d435','orin']],
@@ -567,8 +575,8 @@ const BD={
    ['H1 나사 단자 + (KF350)','vp','pw','WAGO 분기 ① +','wago','+12V','18AWG 빨강','AO4407(-12A P-MOSFET) 역전압 보호 경유 · 1000µF 25V 콘덴서 병렬','C'],
    ['H1 나사 단자 − (KF350)','vn','gnd','WAGO 분기 ① −','wago','GND','18AWG 검정','공통 접지 · D5(SMAJ15CA) 15V 서지 보호','C'],
    ['DC1 배럴잭 (5.5×2.1)','dc','none','사용 금지','','','','일반 정격 ~3A + AO4407 역전압 보호 미경유(DC_IN0 직결)','C'],
-   ['H3 서보1 포트 (3P)','s1','du','STS3215 (오른팔 2축)','servos','오른팔 1→2축','서보 버스 3핀','H3/H5 합산 회로도 MAX:6A · FAQ 5A (2포트 분산 권장)','C'],
-   ['H5 서보2 포트 (3P)','s2','du','STS3215 (목2·왼팔2)','servos','목→90cm→왼팔','서보 버스 3핀 · 90cm','단자 2 → 목 좌우·끄덕임 → 90cm 연장 → 왼팔 1·2축','N'],
+   ['H3 서보1 포트 (3P)','s1','du','STS3215 (목 2축)','servos','목 좌우→끄덕임','11.1V ≤1.6A','서보 버스 3핀 · H3/H5 합산 회로도 MAX:6A · FAQ 5A','R'],
+   ['H5 서보2 포트 (3P)','s2','du','STS3215 (좌우 팔 4축)','servos','왼팔 2축 + 오른팔 2축','11.1V ≤3.2A','서보 버스 3핀 · 왼팔과 오른팔로 분기 · 4축이 한 포트에 몰리므로 커넥터·전선 정격 확인 필요','R'],
    ['H2 UART 헤더','uart','none','사용 안 함','','','','H4 점퍼를 B(USB 모드)로 설정. STM32 단독 테스트 시에만 A(UART)','C'],
    ['과전류 보호 설계','','none','소프트웨어 + 앞단 퓨즈','','','','보드 퓨즈 없음 → C 메인 퓨즈 7.5A + 서보 6축 차단합 ≤5A(현재 6.8A 수정)','C']
   ]
@@ -581,7 +589,7 @@ const BD={
    vin:'정격 12V DC (허용 6~12.6V · 12V C018 모델, 7.4V 모델과 혼동 주의)',
    iNom:'1개당 무부하 ~0.18A · 정격 부하 0.8~1.0A (6개 평균 3~6W)',
    iMax:'1개당 스톨 ~2.7A (6개 이론 최대 16.2A) → EEPROM Protection Current 축당 ~0.8A(합 ≤5A) 권장',
-   supply:'어댑터 H3(오른팔 2축) + H5(목 2축·왼팔 2축) 분산 연결. 토크 OFF 상태에서 EEPROM(0x1C) 설정.'
+   supply:'어댑터 H3(목 2축) + H5(좌우 팔 4축) 분산 연결. 토크 OFF 상태에서 EEPROM(0x1C) 설정.'
   },
   alert:{type:'warning',text:'STS3215 EEPROM 레지스터 0x1C(28번, Protection Current, 1단위=6.5mA) 공장 기본값은 310(≈2.0A)입니다. 6개 합산 시 12A가 되어 어댑터(5~6A)가 손상될 수 있으므로, 축당 ~120~140(0.78~0.91A, 6축 합계 4.7~5.4A) 수준으로 하향 설정하고 실측 검증하세요.'},
   docs:[
@@ -589,8 +597,9 @@ const BD={
    {label:'Waveshare ST3215 Wiki',url:'https://www.waveshare.com/wiki/ST3215_Servo'}
   ],
   rows:[
-   ['체인 1 (오른팔 2축)','in1','du','서보 어댑터 (A)','servo','H3 서보1 포트','3P 5264 서보 케이블','오른팔 1축(pitch) → 2축(roll)','N'],
-   ['체인 2 (목2 + 왼팔2)','in2','du','서보 어댑터 (A)','servo','H5 서보2 포트','3P 5264 + 90cm 연장','목 좌우 → 목 끄덕임 → 90cm → 왼팔 1축 → 2축','N'],
+   ['목 2축','in1','du','서보 어댑터 (A)','servo','H3 서보1 포트','11.1V ≤1.6A','3P 5264 케이블 · 목 좌우 → 목 끄덕임','R'],
+   ['왼팔 2축','in2','du','서보 어댑터 (A)','servo','H5 서보2 포트 (분기)','11.1V ≤1.6A','3P 5264 · 왼팔 1축(pitch) → 2축(roll) · 연장선 길이 실측 필요','R'],
+   ['오른팔 2축','in3','du','서보 어댑터 (A)','servo','H5 서보2 포트 (분기)','11.1V ≤1.6A','3P 5264 · 오른팔 1축(pitch) → 2축(roll) · 연장선 길이 실측 필요','R'],
    ['통신 프로토콜','','none','1,000,000 bps (1Mbps)','','','','Feetech STS 반이중 UART · 기본 ID=1 → 조립 전 1~6 개별 변경 필수','S'],
    ['보호 전류 레지스터','','none','EEPROM 0x1C (28번)','','','','1단위=6.5mA · 6축 합계 ≤5A(어댑터 FAQ 한계)로 설정 권장','C']
   ]
@@ -991,13 +1000,13 @@ const rows=(id,a)=>{document.getElementById(id).innerHTML=a.map(q=>`<tr>${q.map(
 rows('topics',[['/perception/people','PersonArray','perception → emotion, interaction, hardware','계속 5Hz'],['/perception/fall','FallEvent','perception → emotion','사건'],['/hardware/touch','Touch','hardware → emotion','사건 (톡·쓰다듬기·손 대기)'],['/hardware/body','BodyEvent','hardware → emotion','사건 (들림·내려놓음·기울어짐)'],['/emotion/state','EmotionState','emotion → interaction','바뀔 때 + 1Hz'],['/robot/expression','Expression','emotion → hardware','바뀔 때 (transient_local)'],['/joint_states','JointState','hardware(servo_node) → robot_state_publisher','계속 30Hz (목·팔 6축)'],['/emotion/action','RobotAction','emotion → navigation, interaction','사건'],['/navigation/result','NavigationResult','navigation → emotion','이동이 끝날 때'],['/interaction/state','InteractionState','interaction → emotion','바뀔 때 (transient_local)'],['/interaction/heard','Utterance','interaction → emotion','사람 말이 끝날 때']]);
 rows('cmds',[['0x01','HEARTBEAT','Orin → 둘 다','500ms마다'],['0x02','HELLO','Orin → 둘 다','포트 연 직후 장치 확인'],['0x80','ACK','MCU → Orin','받은 SEQ + 결과'],['0x81','STATUS','MCU → Orin','1초마다 상태'],['0x82','HELLO_REPLY','MCU → Orin','장치(1 화면, 2 바디)·버전'],['0x10','SET_EXPRESSION','Orin → ESP32','표정 번호 0~16'],['0x11','SET_EYE_GAZE','Orin → ESP32','눈동자 방향 (선택)'],['0x90','HEAD_TOUCH','ESP32 → Orin','닿음·움직임·뗌 + 좌표'],['0x20','SET_IMU_STREAM','Orin → Nucleo','IMU 스트리밍 0~50Hz'],['0xA0','BODY_TOUCH','Nucleo → Orin','닿은 전극 비트'],['0xA1','BODY_EVENT','Nucleo → Orin','들림·내려놓음·기울어짐'],['0xA2','IMU_SAMPLE','Nucleo → Orin','가속도·자이로 원시값']]);
 document.getElementById('lays').innerHTML=[['머리','ESP32-S3 화면, RealSense D435','목 서보 2개 위 (06 머리 프레임)'],['4층','XVF3800 마이크, 목 좌우·끄덕임 서보','층 틈 35mm · 뒤로 ~21mm 돌출'],['3층','Nucleo + MPU-6050, 어깨 1축 서보 2개','바깥: 어깨 2축 서보와 팔, 서보 어댑터(16 거치판)'],['2층','Jetson Orin, MPR121','앞 끝 바깥: 스피커 4Ω 5W(08a)'],['1층','B 보조배터리, C 배터리, 퓨즈·WAGO(17)','뒤 끝 바깥: USB 허브 HUB-4U(09 거치대)'],['바닥','TurtleBot3 Waffle Pi','A 배터리, 라즈베리파이, OpenCR, 라이다, 바퀴',1]].map(l=>`<div class="lay${l[3]?' base':''}"><b>${esc(l[0])}</b><div>${esc(l[1])}<small>${esc(l[2])}</small></div></div>`).join('');
-document.getElementById('cards').innerHTML=[['서보 어댑터(3층 뒤 바깥) ↔ C 배터리(1층)','18AWG 전원선 + 단자 1000µF 25V 콘덴서(극성 확인). 서보 버스는 H3(오른팔 2축)·H5(목 2축+90cm→왼팔 2축)로 분산 배선.'],['Nucleo(3층)와 MPR121(2층)이 다른 층','I2C·전원·IRQ 점퍼선이 층을 건너갑니다. 길이를 실물로 재야 합니다.'],['USB 허브는 1층 뒤 바깥','허브에서 3층 Nucleo, 4층 마이크, 머리 화면까지 USB 케이블이 올라갑니다.'],['목을 지나는 선','D435 USB 3(나사 잠금 1m), 화면 UART USB, 목 서보 버스. 좌우 ±60° 회전 여유 길이 확보.']].map(c=>`<div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('');
+document.getElementById('cards').innerHTML=[['서보 어댑터(3층 뒤 바깥) ↔ C 배터리(1층)','18AWG 전원선 + 단자 1000µF 25V 콘덴서(극성 확인). 서보 버스는 H3(목 2축)·H5(좌우 팔 4축)로 분산 배선. H5에서 좌우 팔로 갈라지는 선과 연장선 길이는 실물로 재야 합니다.'],['Nucleo(3층)와 MPR121(2층)이 다른 층','I2C·전원·IRQ 점퍼선이 층을 건너갑니다. 길이를 실물로 재야 합니다.'],['USB 허브는 1층 뒤 바깥','허브에서 3층 Nucleo, 4층 마이크, 머리 화면까지 USB 케이블이 올라갑니다.'],['목을 지나는 선','D435 USB 3(나사 잠금 1m), 화면 UART USB, 목 서보 버스. 좌우 ±60° 회전 여유 길이 확보.']].map(c=>`<div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('');
 rows('repoRows',[['ros2_ws/src/care_hardware/','Jetson Orin','serial_bridge(PR #21) · servo_node(PR #23 머지, 실서보 CH343P /dev/ttyACM0 연동 예정)'],['ros2_ws/src/care_emotion/','Jetson Orin','fall_response · touch_emotion(PR #22 머지)'],['ros2_ws/src/care_perception/','Jetson Orin','people_tracker · realsense_fall · gazebo_fall'],['ros2_ws/src/care_interaction/','Jetson Orin','대화 노드 · 대시보드 · 얼굴 등록 액션'],['AI/legacy/','Orin + 외부 PC','이전 구성 보관: Kanana 대화 서버, Qwen3-VL 비전 서버. Gemma 실행에는 필요 없음(PR #27)'],['AI/gemma/','Orin + 외부 PC','Gemma 4 E4B IT(Q4 + Q LoRA) 대화·저장 사진 장면 이해, Whisper small, Typecast(PR #27) · XVF3800 호출어·방향 감지(AI 브랜치, PR #30)'],['firmware/esp32_face/','ESP32-S3','LVGL 9.5.0 표정 17종 실물 확인(PR #29), PC 시뮬레이터'],['firmware/nucleo_body/','Nucleo-F411RE','FreeRTOS 4태스크 설계 머지(PR #24), MPU-6050 먼저 구현'],['rl_training/, gazebo_world/','외부 GPU PC','월드모델·강화학습(PR #14), Gazebo 시뮬레이션(PR #16)'],['cad/','3D 프린터 (외주)','OpenSCAD 부품 01~18 (실측 후 외주 일괄 주문)'],['docs/','사람','토픽 약속, 시리얼 명령표']]);
 document.getElementById('todo').innerHTML=[
  '[긴급] 오린 서보 코드 6축 전류 차단값 합계 6.8A → 5.0A 이하로 하향 (어댑터 내장 퓨즈 없음, FAQ 5A / 회로도 6A)',
  '[필수] 실서보 포트를 /dev/ttyUSB0 → /dev/ttyACM0(CH343P) 또는 /dev/serial/by-id · udev 고정 이름으로 변경',
  '미도착 부품 4개 대기 (Issue #28): #13 USB 허브 HUB-4U, #14 MPR121, #16 실리콘 전선 18AWG, #17 열수축 튜브',
- '서보 6개 ID(1~6)·0점 설정 및 H3(오른팔 2축)·H5(목 2축+왼팔 2축) 분산 배선 + 1000µF 25V 극성 확인',
+ '서보 6개 ID(1~6)·0점 설정 및 H3(목 2축)·H5(좌우 팔 4축) 분산 배선, H5 커넥터·전선 정격(약 3.2A) 확인 + 1000µF 25V 극성 확인',
  'URDF 확정 시 관절 이름(neck_pan/tilt vs Gazebo neck_yaw/pitch) 및 tilt 부호 통일',
  'MPR121 도착 후 동박 테이프 전극 0~11 배치표 확정',
  'USB A→Mini-B 케이블(Nucleo용) 및 스피커 JST PH 2.0 30cm 연장선 준비',
