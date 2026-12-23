@@ -18,7 +18,6 @@ button[aria-pressed=true]{background:var(--blue);color:#fff}
 button:focus-visible,input:focus-visible{outline:3px solid #e2470f;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
 .row input[type=range]{flex:1 1 200px;accent-color:var(--blue);height:32px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .box{border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center}
 .box b{display:block}.box svg{display:block;width:100%;max-width:340px;margin:0 auto}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.amp{font-size:14px;color:var(--mute)}
@@ -36,7 +35,7 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{ba
 <body>
 <main>
 <h1>모비 몸짓 속도 비교</h1>
-<p class="mute"><b>서보 선이 26AWG(2.0A)라고 가정하고</b>, 지금 도면대로 H3에 오른팔, H5에 목과 왼팔을 연결했을 때의 속도입니다. 가운데는 도면의 배분표, 오른쪽은 동작 구간마다 토크와 시간을 다시 맞춘 최적화 값입니다.</p>
+<p class="mute">서보마다 선을 따로 뽑은 <b>최종 배선</b>의 속도와 전류입니다. 서보 선은 가장 가는 경우인 <b>28AWG(1.5A)로 낮춰 잡았습니다.</b> 가운데는 H3에 오른팔, H5에 목과 왼팔을 한 줄로 잇던 이전 배선을 그때의 토크 값 그대로 같은 기준으로 다시 계산한 값입니다. <a href="./#servo-wiring">최종 배선 보기</a></p>
 <div class="bar" id="gs" role="group" aria-label="몸짓 선택"></div>
 <div class="row">
 <label for="v">배터리 전압</label><input type="range" id="v" min="9.9" max="12.6" step="0.1" value="11.1"><strong id="vo"></strong>
@@ -45,98 +44,109 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{ba
 <div class="lab">
 <div><div class="three" id="bx"></div>
 <p id="msg" aria-live="polite" aria-atomic="true"></p>
-<div class="pan" style="margin-top:16px"><h2>시간에 따른 전류</h2><svg id="ch" viewBox="0 -24 600 212" role="img" aria-label="H3와 H5 선의 전류 그래프"></svg></div></div>
+<div class="pan" style="margin-top:16px"><h2>시간에 따른 전류</h2><svg id="ch" viewBox="0 -24 600 212" role="img" aria-label="얇은 선과 서보 전체의 전류 그래프"></svg></div></div>
 <div class="pan"><h2>모터 회로와 소비전류 (계산값)</h2>
 <div class="seg" id="vs" role="group" aria-label="회로에 표시할 로봇"></div>
 <div class="seg"><button type="button" class="stop" id="ja">모두 막기</button><button type="button" id="jn">막힘 해제</button></div>
-<div style="overflow-x:auto"><svg id="ci" viewBox="2 -8 422 542" role="group" aria-label="배터리부터 서보까지의 회로"></svg></div>
-<p class="mute" style="margin:8px 0 0;font-size:14px">서보를 누르면 그 자세에서 막힌 상황을 볼 수 있습니다. 선 색은 허용 전류의 75% 이하면 초록, 100% 이하면 주황, 넘으면 빨강입니다(배터리 쪽 선은 5A 기준). +12V와 GND를 한 줄로 그렸고, USB 허브 전류(최대 0.9A)는 뺐습니다.</p></div>
+<div style="overflow-x:auto"><svg id="ci" viewBox="2 -8 422 546" role="group" aria-label="배터리부터 서보까지의 회로"></svg></div>
+<p class="mute" style="margin:8px 0 0;font-size:14px">서보를 누르면 그 자세에서 막힌 상황을 볼 수 있습니다. 선 색은 허용 전류의 75% 이하면 초록, 100% 이하면 주황, 넘으면 빨강입니다(굵은 선은 퓨즈 기준: 메인 7.5A, 서보 3A, 이전 배선 5A). +12V와 GND를 한 줄로 그렸고, USB 허브 전류(최대 0.9A)는 뺐습니다.</p></div>
 </div>
 <h2>몸짓별 시간</h2>
-<div class="wrap"><table><thead><tr><th>몸짓</th><th>지금 코드</th><th>도면 배분표</th><th>구간별 최적화</th><th>최적화 때 최고 관절 속도</th></tr></thead><tbody id="tb"></tbody></table></div>
-<h2>최적화한 토크 배분 (%)</h2>
-<div class="wrap"><table><thead><tr><th>구간</th><th>목 좌우 / 위아래</th><th>왼팔 1축 / 2축</th><th>오른팔 1축 / 2축</th><th>H3</th><th>H5</th></tr></thead><tbody id="tq"></tbody></table></div>
-<p class="mute">전류는 완충 12.6V에서 그 선의 서보가 모두 막혔을 때의 계산값입니다. 상한은 한 축 40%, 선마다 합계 70%입니다.</p>
+<div class="wrap"><table><thead><tr><th>몸짓</th><th>지금 코드</th><th>이전 배선</th><th>최종 배선</th><th>45% 실측 전 (기본값만)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>최종 배선의 토크 규칙</h2>
+<p>기본값은 <b>목 위아래 25%, 나머지 20%</b>입니다. 몸짓을 하는 동안 <b>움직이는 관절만 45%</b>로 올리고, 끝나면 되돌립니다. 시선을 옮길 때는 목 좌우(쳐다볼 때는 목 위아래도)를 45%로 올립니다.</p>
+<div class="wrap"><table><thead><tr><th>몸짓</th><th>45%로 올리는 관절</th><th>여섯 개 합</th><th>얇은 선 (모두 막힘)</th><th>서보 전체 (모두 막힘)</th></tr></thead><tbody id="tq"></tbody></table></div>
+<p class="mute">전류는 완충 12.6V에서 여섯 개가 모두 막혔을 때의 계산값이고, 전압이 선에서 떨어지는 것은 빼지 않았습니다. 얇은 선 한계는 1.5A입니다. 서보 퓨즈(3A)는 합선을 막는 용도입니다. 여섯 개가 모두 막혀도 1초 안에 끊어질 수도, 몇 시간 버티거나 끊어지지 않을 수도 있어서 막힌 서보는 코드로 멈춰야 합니다. 여기 값에는 서보 오차 10%를 더하지 않아 결선도의 표보다 조금 작습니다.</p>
 <h2>알아 둘 점</h2>
 <ul>
-<li><b>실물 시험 전 설계값입니다.</b> 전류와 속도는 규격서와 3D 모델 무게로 계산했습니다. 표와 로봇 아래의 전류는 그 줄의 서보가 모두 막혔을 때이고, 서보 오차 10%를 더하면 선마다 약 2.2A까지 갈 수 있습니다.</li>
-<li><b>소비전류는 측정값이 아니라 계산값입니다.</b> 움직이는 서보는 무부하 0.18A에 필요한 힘만큼(1A당 11kg·cm)을 더하고, 멈춘 서보는 대기 0.03A에 버티는 힘만큼을 더합니다. 출발하거나 방향을 바꾸는 순간의 짧은 피크는 넣지 않았으며, 그때는 서보에 적힌 "막히면" 값까지 오를 수 있습니다.</li>
+<li><b>실물 시험 전 설계값입니다.</b> 전류와 속도는 규격서와 3D 모델 무게로 계산했습니다. 45%는 완충 배터리에서 서보를 막고 잰 전류가 <a href="./#servo-wiring">조립 순서의 45% 실측 기준</a> 안일 때만 씁니다. 그 전에는 기본값만 쓰므로 표의 마지막 칸처럼 느립니다.</li>
+<li><b>소비전류는 측정값이 아니라 계산값입니다.</b> 움직이는 서보는 무부하 0.18A에 필요한 힘만큼(1A당 11kg·cm)을 더하고, 멈춘 서보는 대기 0.03A에 버티는 힘만큼을 더합니다. 출발하거나 방향을 바꾸는 순간의 짧은 피크는 넣지 않았으며, 그때도 서보에 적힌 "막히면" 값을 넘지 않습니다.</li>
 <li><b>막힘 전류와 최고 속도는 토크 제한값에 비례한다고 가정했습니다.</b> 규격서에 없는 내용이라 서보 1개로 먼저 재야 합니다.</li>
-<li><b>차단은 계산에 넣지 않았습니다.</b> 서보 보호 기능(2A를 2초 넘으면 차단), 퓨즈가 끊어지는 것, 배터리 전압이 떨어지는 것이 빠져 있습니다. 5A를 넘는 값은 실제로 계속 흐르는 전류가 아니라 위험한 정도를 보여 주는 계산값입니다.</li>
-<li><b>전선 굵기는 아직 확인되지 않았습니다.</b> 28AWG(1.5A)이면 이 배분을 쓸 수 없습니다.</li>
-<li>시간은 10.5V에서 계산한 최고 속도의 90% 이하로 잡았고, 원래 몸짓보다 빠르게 하지는 않았습니다. 손 흔들기는 동작 중에 토크를 두 번 바꾸며, 낮출 서보를 먼저 낮춘 뒤 올려야 합니다.</li>
-<li>막힘 감지와 토크 상한 코드를 만들기 전에는 더 느린 고정값을 씁니다: <span id="bt"></span>.</li>
-<li>사용 전에 지킬 조건(선 굵기 확인, 서보 1개 실측 등)은 <a href="./#power">결선도의 전원 분배</a>에 있습니다.</li>
-<li>몸짓은 <a href="https://github.com/carebot-team/care-robot/blob/main/ros2_ws/src/care_hardware/care_hardware/servo_motion.py">servo_motion.py</a>의 값(2026-12-23)을 옮겼습니다. 팀 코드는 아직 가짜 서보로만 돌고 토크 배분도 없습니다. "지금 코드"의 전류는 같은 몸짓을 토크 제한 없이 실제 서보에 보냈다고 가정한 값입니다.</li>
-<li>정면에서 본 단순한 그림이라 실제 모비의 모양과는 다릅니다. 가속과 기어 마찰은 넣지 않았습니다.</li>
+<li><b>차단은 계산에 넣지 않았습니다.</b> 서보 보호 기능, 퓨즈가 끊어지는 것, 배터리 전압이 떨어지는 것이 빠져 있습니다. 퓨즈보다 큰 값은 계속 흐르는 전류가 아니라 위험한 정도를 보여 주는 계산값입니다.</li>
+<li>시간은 배터리 10.5V에서도 따라오도록 마찰과 가속을 넣어 잡았고, 원래 몸짓보다 빠르게 하지는 않았습니다. 끄덕이기는 머리 무게 때문에 15도 대신 약 13도까지 움직입니다. 이전 페이지의 시간(3.0 / 3.7 / 2.2 / 1.2 / 1.5초)은 마찰을 빼고 계산한 값이라 배터리가 낮을 때는 따라오지 못합니다. 그래서 이전 배선의 시간도 다시 계산했습니다.</li>
+<li>사용 전에 지킬 조건은 <a href="./#power">결선도의 전원 분배</a>에 있습니다.</li>
+<li>몸짓은 <a href="https://github.com/carebot-team/care-robot/blob/main/ros2_ws/src/care_hardware/care_hardware/servo_motion.py">servo_motion.py</a>의 값(2026-12-23)을 옮겼습니다. 팀 코드는 아직 가짜 서보로만 돌고 토크 제한도 없습니다. "지금 코드"의 전류는 최종 배선에서 토크 제한 없이 같은 몸짓을 보냈다고 가정한 값입니다.</li>
+<li>정면에서 본 단순한 그림이라 실제 모비의 모양과는 다릅니다.</li>
 </ul>
 </main>
 <script>
-const K=['pan','tilt','lp','lr','rp','rr'],NEED=[1.27,2.79,.92,.76,.92,.76],BOOT=[15,23,13,13,25,25],FULL=[100,100,100,100,100,100];
+const K=['pan','tilt','lp','lr','rp','rr'],NEED=[1.27,2.79,.92,.76,.92,.76],FULL=[100,100,100,100,100,100],BASE=[20,25,20,20,20,20],HI=45;
+const NM=['목 좌우','목 위아래','왼쪽 어깨1','왼쪽 어깨2','오른쪽 어깨1','오른쪽 어깨2'];
+// 몸짓: 이름, 원래 키프레임, 움직이는 관절, 기본값만 쓸 때 시간
 const G={
-wave:['손 흔들기',[[0,{rp:0,rr:0}],[.5,{rp:60,rr:45}],[.8,{rp:60,rr:20}],[1.1,{rp:60,rr:45}],[1.4,{rp:60,rr:20}],[1.7,{rp:60,rr:45}],[2.2,{rp:0,rr:0}]],[23,27,10,10,38,32],3.6,'오른팔 38 / 32%'],
-flap:['파닥이기',[[0,{lr:0,rr:0}],[.35,{lr:35,rr:35}],[.7,{lr:5,rr:5}],[1.05,{lr:35,rr:35}],[1.4,{lr:5,rr:5}],[1.75,{lr:35,rr:35}],[2.1,{lr:0,rr:0}]],[11,23,8,28,10,28],4.0,'양팔 2축 28%'],
-shake:['도리도리',[[0,{pan:0}],[.3,{pan:20}],[.7,{pan:-20}],[1.1,{pan:20}],[1.5,{pan:0}]],[32,23,8,7,10,10],2.6,'목 좌우 32%'],
-nod:['끄덕이기',[[0,{tilt:0}],[.3,{tilt:15}],[.6,{tilt:0}],[.9,{tilt:15}],[1.2,{tilt:0}]],[11,34,10,10,10,10],1.2,'목 위아래 34%'],
-droop:['처지기',[[0,{lp:0,rp:0,tilt:0}],[1.5,{lp:-20,rp:-20,tilt:15}]],[15,28,15,10,15,10],1.5,'목 위아래 28%, 양팔 1축 15%']};
-// 구간별 최적화: d=토크(%), 숫자=각 구간 시간(초)
-const O={wave:[[.8,.35,.35,.35,.35,.8],[23,27,10,10,40,30],[23,27,10,10,15,40]],flap:[[.65,.6,.6,.6,.6,.65],[11,23,8,28,10,28]],shake:[[.4,.7,.7,.4],[32,23,8,7,10,10]],nod:[[.3,.3,.3,.3],[11,34,10,10,10,10]],droop:[[1.5],[15,28,15,10,15,10]]};
-const odd=(g,i)=>g==='wave'&&i>0&&i<5?O[g][2]:O[g][1];
-const T=['지금 코드 (제한 없음)','도면 배분표','구간별 최적화'];
+wave:['손 흔들기',[[0,{rp:0,rr:0}],[.5,{rp:60,rr:45}],[.8,{rp:60,rr:20}],[1.1,{rp:60,rr:45}],[1.4,{rp:60,rr:20}],[1.7,{rp:60,rr:45}],[2.2,{rp:0,rr:0}]],['rp','rr'],11.3],
+flap:['파닥이기',[[0,{lr:0,rr:0}],[.35,{lr:35,rr:35}],[.7,{lr:5,rr:5}],[1.05,{lr:35,rr:35}],[1.4,{lr:5,rr:5}],[1.75,{lr:35,rr:35}],[2.1,{lr:0,rr:0}]],['lr','rr'],9.5],
+shake:['도리도리',[[0,{pan:0}],[.3,{pan:20}],[.7,{pan:-20}],[1.1,{pan:20}],[1.5,{pan:0}]],['pan'],7.6],
+nod:['끄덕이기',[[0,{tilt:0}],[.3,{tilt:15}],[.6,{tilt:0}],[.9,{tilt:15}],[1.2,{tilt:0}]],['tilt'],4.4],
+droop:['처지기',[[0,{lp:0,rp:0,tilt:0}],[1.5,{lp:-20,rp:-20,tilt:15}]],[],1.5]};
+// 이전 배선: 구간 시간, 토크(%) (손 흔들기는 구간마다 두 가지)
+const OLD={wave:[[1.1,.45,.45,.45,.45,1.1],[23,27,10,10,40,30],[23,27,10,10,15,40]],flap:[[.95,.85,.85,.85,.85,.95],[11,23,8,28,10,28]],shake:[[.55,1,1,.55],[32,23,8,7,10,10]],nod:[[.5,.5,.5,.5],[11,34,10,10,10,10]],droop:[[2.5],[15,28,15,10,15,10]]};
+// 최종 배선: 구간 시간
+const NEW={wave:[.9,.45,.45,.45,.45,.9],flap:[.55,.5,.5,.5,.5,.55],shake:[.35,.65,.65,.4],nod:[.35,.35,.35,.35],droop:[1.5]};
+const fin=g=>BASE.map((b,j)=>G[g][2].includes(K[j])?HI:b);
+const len=g=>G[g][1].at(-1)[0];
+const segs=(g,m)=>m===2?NEW[g]:m===1?OLD[g][0]:G[g][1].slice(1).map((f,i)=>f[0]-G[g][1][i][0]);
+const tq=(g,m,i)=>m===2?fin(g):m===0?FULL:g==='wave'&&i>0&&i<5?OLD[g][2]:OLD[g][1];
+const sum=a=>a.reduce((x,y)=>x+y,0),dur=(g,m)=>sum(segs(g,m));
+const T=['지금 코드 (토크 제한 없음)','이전 배선','최종 배선'],NETOF=['star','chain','star'];
 const $=i=>document.getElementById(i),R=Math.PI/180;let cur='wave',raf=0,S=[],view=2,kk=0,last=0,flow={};const jam=new Map();
 $('bx').innerHTML=T.map((n,i)=>`<div class="box"><b>${n}</b><svg id="r${i}" viewBox="0 0 260 226" role="img" aria-label="${n}의 모비"></svg><div class="time" id="t${i}"></div><div class="amp" id="a${i}"></div></div>`).join('');
-const amp=(d,a,V)=>a.reduce((x,j)=>x+d[j],0)*.027*V/12;
-const len=g=>G[g][1].at(-1)[0];
-function peaks(g){const p={},F=G[g][1];for(let i=1;i<F.length;i++)for(const k in F[i][1])p[k]=Math.max(p[k]||0,Math.abs(F[i][1][k]-F[i-1][1][k])/(F[i][0]-F[i-1][0]));return p}
-const cap=(d,j,V)=>Math.max(1,270*V/12*(d[j]/100-NEED[j]/30));
-const bootLen=g=>{const p=peaks(g);return len(g)*Math.max(1,...Object.keys(p).map(k=>p[k]/(.9*cap(BOOT,K.indexOf(k),10.5))))};
-const top1=g=>Math.round(Math.max(...O[g][0].flatMap((t,i)=>Object.keys(G[g][1][i+1][1]).map(k=>Math.abs(G[g][1][i+1][1][k]-G[g][1][i][1][k])/t))));
-const dur=(g,m)=>[len(g),G[g][3],O[g][0].reduce((a,b)=>a+b,0)][m];
+// 최고 속도(도/초): 무부하 270, 마찰(무부하 전류 0.18A)과 하중을 뺀다
+const cap=(d,j,V)=>Math.max(1,270/.933*(d[j]/100*V/12-.067-NEED[j]/29.7));
+const stall=(d,V)=>.027*V/12*d;
 function pose(g,t){const F=G[g][1];if(t>=len(g))return F.at(-1)[1];const i=F.findIndex((f,n)=>n&&t<=f[0]),a=F[i-1],b=F[i],u=(t-a[0])/(b[0]-a[0]),o={};for(const k in b[1])o[k]=a[1][k]+(b[1][k]-a[1][k])*u;return o}
-// 최적화 시간 t를 원래 키프레임 시간과 구간 번호로 바꾼다
-function warp(g,t){const F=G[g][1],D=O[g][0];let a=0;for(let i=0;i<D.length;i++){if(t<a+D[i])return[F[i][0]+(t-a)/D[i]*(F[i+1][0]-F[i][0]),i];a+=D[i]}return[len(g),D.length-1]}
-function sim(m){const V=+$('v').value,L=dur(cur,m),s=L/len(cur),c={},Q=[],dt=.01;let er=0,pv={};for(const [k,a] of jam)c[k]=a[m];
-for(let i=0;i<(L+3)/dt;i++){const w=m===2?warp(cur,i*dt):[i*dt/s,0],d=m===0?FULL:m===1?G[cur][2]:odd(cur,w[1]),g=pose(cur,w[0]);let mv=0;for(const k in g){const l=jam.has(k)?0:(m?cap(d,K.indexOf(k),V):120)*dt;c[k]??=0;const q=Math.max(-l,Math.min(l,g[k]-c[k]));c[k]+=q;mv=Math.max(mv,Math.abs(q));er=Math.max(er,Math.abs(g[k]-c[k]))}Q.push({...c,D:d,I:K.map((k,j)=>use(k,j,d[j],c[k]||0,Math.abs((c[k]||0)-(pv[k]||0))>1e-6,V))});pv={...c};if(i*dt>L&&mv<1e-6)break}
-const ds=m===0?[FULL]:m===1?[G[cur][2]]:O[cur].slice(1),A=a=>Math.max(...ds.map(d=>amp(d,a,V)));return{Q,er,L,h3:A([4,5]),h5:A([0,1,2,3])}}
+// 늘린 시간 t를 원래 키프레임 시간과 구간 번호로 바꾼다
+function warp(g,m,t){const F=G[g][1],D=segs(g,m);let a=0;for(let i=0;i<D.length;i++){if(t<a+D[i])return[F[i][0]+(t-a)/D[i]*(F[i+1][0]-F[i][0]),i];a+=D[i]}return[len(g),D.length-1]}
+// 회로: [이름, 그림, 한계(A), 지나는 서보, 케이블]. 얇은 선은 한계 1.5A
+const TH=1.5,ALL=[0,1,2,3,4,5];
+const NET={
+star:{fuse:3,bw:168,pos:[[4,232],[254,232],[254,314],[254,396],[4,314],[4,396]],W:[['bat','M92 34H118M176 34H202M262 34H288',7.5,ALL],['f2','M346 34H412V84H213',3,ALL],['h1','M213 84H93V104',3,[0]],['nd','M213 84V178',3,[1,2,3,4,5]],
+ ['l0','M52 158V232',TH,[0]],['l1','M252 192H338V232',TH,[1]],['l4','M186 206V338H172',TH,[4]],['l5','M200 206V420H172',TH,[5]],['l2','M240 206V338H254',TH,[2]],['l3','M226 206V420H254',TH,[3]]]},
+chain:{fuse:5,bw:176,pos:[[222,232],[222,314],[222,396],[222,478],[8,232],[8,314]],W:[['bat','M92 34H118M176 34H202M262 34H288',7.5,ALL],['f2','M346 34H400V84H220V104',5,ALL],
+ ['l4','M96 158V232',TH,[4,5]],['l5','M96 280V314',TH,[5]],['l0','M310 158V232',TH,[0,1,2,3]],['l1','M310 280V314',TH,[1,2,3]],['l2','M310 362V396',TH,[2,3]],['l3','M310 444V478',TH,[3]]]}};
+const thin=(net,I)=>Math.max(...NET[net].W.filter(w=>w[2]===TH).map(w=>w[3].reduce((x,j)=>x+I[j],0)));
+function sim(m){const V=+$('v').value,L=dur(cur,m),c={},Q=[],dt=.01;let er=0,pv={};for(const [k,a] of jam)c[k]=a[m];
+for(let i=0;i<(L+3)/dt;i++){const w=warp(cur,m,i*dt),d=tq(cur,m,w[1]),g=pose(cur,w[0]);let mv=0;for(const k in g){const j=K.indexOf(k),l=jam.has(k)?0:Math.min(m?1e3:120,cap(d,j,V))*dt;c[k]??=0;const q=Math.max(-l,Math.min(l,g[k]-c[k]));c[k]+=q;mv=Math.max(mv,Math.abs(q));er=Math.max(er,Math.abs(g[k]-c[k]))}const I=K.map((k,j)=>use(k,j,d[j],c[k]||0,Math.abs((c[k]||0)-(pv[k]||0))>1e-6,V));Q.push({...c,D:d,I,a:thin(NETOF[m],I),s:sum(I)});pv={...c};if(i*dt>L&&mv<1e-6)break}
+const ds=segs(cur,m).map((_,i)=>tq(cur,m,i).map(x=>stall(x,V)));return{Q,er,L,a:Math.max(...ds.map(I=>thin(NETOF[m],I))),s:Math.max(...ds.map(sum))}}
 // 서보 1개의 예상 전류(A)
-function use(k,j,d,ang,mov,V){const st=.027*V/12*d;if(jam.has(k))return st;const hold=k==='pan'?0:k==='tilt'?1:Math.abs(Math.sin(ang*R));return Math.min(st,mov?.18+NEED[j]/11:.03+NEED[j]/11*hold)}
+function use(k,j,d,ang,mov,V){const st=stall(d,V);if(jam.has(k))return st;const hold=k==='pan'?0:k==='tilt'?1:Math.abs(Math.sin(ang*R));return Math.min(st,mov?.18+NEED[j]/11:.03+NEED[j]/11*hold)}
 function draw(id,p){const L=78,arm=(s,pi=0,ro=0)=>{const x=130+s*52,y=110,X=x+s*L*Math.sin(ro*R),Y=y+L*Math.cos(ro*R)*Math.cos(pi*R);return `<line x1="${x}" y1="${y}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="#1240e0" stroke-width="13" stroke-linecap="round"/>`};
 const dx=46*Math.sin((p.pan||0)*R),dy=40*Math.sin((p.tilt||0)*R),eye=x=>`<rect x="${(x+dx).toFixed(1)}" y="${(38+dy).toFixed(1)}" width="18" height="24" rx="8" fill="#4aa8ff"/>`;
 $(id).innerHTML=`<rect x="86" y="94" width="88" height="112" rx="12" fill="#eef2ff" stroke="#6f7783"/>${arm(-1,p.rp,p.rr)}${arm(1,p.lp,p.lr)}<rect x="72" y="20" width="116" height="66" rx="12" fill="#111"/>${eye(100)}${eye(142)}`}
+const sec=x=>x.toFixed(x*10%1>.01&&x*10%1<.99?2:1)+'초';
 function info(){$('vo').textContent=(+$('v').value).toFixed(1)+'V';S=[0,1,2].map(sim);
-S.forEach((s,i)=>{$('t'+i).textContent=s.L.toFixed(1)+'초';const c=x=>`<span style="font-weight:700;color:${col(x/2)}">${x.toFixed(1)}A</span>`;$('a'+i).innerHTML=`모두 막히면<br>H3 ${c(s.h3)} · H5 ${c(s.h5)}`});
-const e=S[2].er;$('msg').textContent=jam.size?`막힌 서보 ${jam.size}개: 회로에서 전류를 확인하세요`:`${G[cur][0]}: 최적화하면 ${S[2].L.toFixed(1)}초, 지금 코드의 ${(S[2].L/S[0].L).toFixed(1)}배 시간`+(e<1?'':` (목표보다 최대 ${Math.round(e)}° 뒤처짐)`);
-$('tb').innerHTML=Object.keys(G).map(g=>`<tr><td>${G[g][0]}</td><td>${dur(g,0).toFixed(1)}초</td><td>${dur(g,1).toFixed(1)}초</td><td><b>${dur(g,2).toFixed(1)}초</b></td><td>${top1(g)}°/s</td></tr>`).join('');
-$('tq').innerHTML=Object.keys(G).flatMap(g=>O[g].slice(1).map((d,i)=>`<tr><td>${G[g][0]}${g==='wave'?[' (팔 올리고 내릴 때)',' (손을 흔들 때)'][i]:''}</td><td>${d[0]} / ${d[1]}</td><td>${d[2]} / ${d[3]}</td><td>${d[4]} / ${d[5]}</td><td>${amp(d,[4,5],12.6).toFixed(1)}A</td><td>${amp(d,[0,1,2,3],12.6).toFixed(1)}A</td></tr>`)).join('');
-$('bt').textContent=Object.keys(G).map(g=>G[g][0]+' '+bootLen(g).toFixed(1)+'초').join(', ');
+S.forEach((s,i)=>{$('t'+i).textContent=sec(s.L);const c=(x,l)=>`<span style="font-weight:700;color:${col(x/l)}">${x.toFixed(1)}A</span>`;$('a'+i).innerHTML=`모두 막히면<br>얇은 선 ${c(s.a,TH)}<br>전체 ${c(s.s,NET[NETOF[i]].fuse)}`});
+const e=S[2].er;$('msg').textContent=jam.size?`막힌 서보 ${jam.size}개: 서보 퓨즈(3A)는 합선을 막는 용도라, 막힌 서보는 코드로 멈춰야 합니다`:`${G[cur][0]}: 최종 배선이면 ${sec(S[2].L)}, 지금 코드의 ${(S[2].L/S[0].L).toFixed(1)}배 시간`+(e<1?'':` (목표보다 최대 ${Math.round(e)}° 뒤처짐)`);
+$('tb').innerHTML=Object.keys(G).map(g=>`<tr><td>${G[g][0]}</td><td>${sec(dur(g,0))}</td><td>${sec(dur(g,1))}</td><td><b>${sec(dur(g,2))}</b></td><td>${sec(G[g][3])}</td></tr>`).join('');
+$('tq').innerHTML=Object.keys(G).map(g=>{const d=fin(g),I=d.map(x=>stall(x,12.6));return `<tr><td>${G[g][0]}</td><td>${G[g][2].map(k=>NM[K.indexOf(k)]).join(', ')||'없음 (기본값 그대로)'}</td><td>${sum(d)}%</td><td>${thin('star',I).toFixed(1)}A</td><td>${sum(I).toFixed(1)}A</td></tr>`}).join('');
 for(const b of $('gs').children)b.setAttribute('aria-pressed',b.dataset.g===cur);panel()}
-// 회로도
-const NM=['목 좌우','목 위아래','왼쪽 어깨1','왼쪽 어깨2','오른쪽 어깨1','오른쪽 어깨2'];
-const POS=[[310,232],[310,314],[310,396],[310,478],[96,232],[96,314]];
-const W=[['bat','M92 34H118M176 34H202M262 34H288',5,[0,1,2,3,4,5]],['ad','M346 34H400V84H220V104',5,[0,1,2,3,4,5]],
-['w4','M96 158V232',2,[4,5],'15cm'],['w5','M96 280V314',2,[5],'15cm'],['w0','M310 158V232',2,[0,1,2,3],'90cm'],['w1','M310 280V314',2,[1,2,3],'15cm'],['w2','M310 362V396',2,[2,3],'90cm'],['w3','M310 444V478',2,[3],'15cm']];
+// 회로 그림
 const tx=(x,y,s,a='middle',e='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" ${e}>${s}</text>`;
 const bx=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="#6f7783"/>`;
-$('ci').innerHTML=W.map(w=>`<path id="${w[0]}" d="${w[1]}" fill="none" stroke-width="6"/><path id="${w[0]}f" d="${w[1]}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 9"/>`).join('')
-+bx(4,12,88,44,'#e3ebfb')+tx(48,31,'배터리 C')+tx(48,48,'','middle','id="cv" class="num"')
-+bx(118,16,58,36,'#fff3d6')+tx(147,39,'7.5A')+tx(147,70,'메인 퓨즈')+bx(202,16,60,36,'#f4f6fb')+tx(232,39,'스위치')+bx(288,16,58,36,'#fff3d6')+'<circle cx="275" cy="34" r="6" fill="#0b0d14"/>'+tx(275,8,'WAGO')+tx(317,39,'5A')+tx(317,70,'서보 퓨즈')
-+bx(20,104,400,54,'#e2f3e9')+tx(220,126,'서보 어댑터 (한계 5A)','middle','font-weight="600"')+tx(220,146,'','middle','id="ct" class="num"')+tx(96,150,'H3')+tx(344,150,'H5')
-+W.slice(2).map(w=>{const [x,y]=w[1].match(/\d+/g).map(Number),e=+w[1].split('V')[1],m=(y+e)/2+5;return tx(x+12,m,'','start',`id="${w[0]}t" class="num"`)+tx(x-12,m,w[4],'end','style="fill:#4a5068"')}).join('')
-+POS.map(([x,y],j)=>`<g class="sv" data-j="${j}" role="button" tabindex="0">${bx(x-88,y,176,48,'#fff').replace('<rect','<rect id="b'+j+'"')}${tx(x-78,y+20,NM[j],'start','font-weight="600"')}${tx(x+78,y+20,'','end',`id="i${j}" class="num"`)}<text id="m${j}" x="${x-78}" y="${y+39}" font-size="13" style="fill:#4a5068"></text></g>`).join('')
-+tx(8,420,'지금 서보 합계','start')+tx(8,452,'','start','id="cs" class="num" style="font-size:26px"')+tx(8,474,'','start','id="cw" style="fill:#4a5068"')+tx(8,508,'얇은 선 한계 2.0A','start')+tx(8,528,'26AWG 가정','start','style="fill:#4a5068"');
+const MU='style="fill:#4a5068"';
+const common=n=>bx(4,12,88,44,'#e3ebfb')+tx(48,31,'배터리 C')+tx(48,48,'','middle',`data-f="cv" class="num"`)+bx(118,16,58,36,'#fff3d6')+tx(147,39,'7.5A')+tx(147,70,'메인 퓨즈')+bx(202,16,60,36,'#f4f6fb')+tx(232,39,'스위치')+bx(288,16,58,36,'#fff3d6')+'<circle cx="275" cy="34" r="6" fill="#0b0d14"/>'+tx(275,8,'WAGO')+tx(317,39,NET[n].fuse+'A')+tx(317,70,'서보 퓨즈');
+const extra={
+star:bx(8,104,170,54,'#e2f3e9')+tx(93,125,'서보 어댑터','middle','font-weight="600"')+tx(52,151,'H5')+tx(150,151,'H3')+'<path d="M150 158V192H174" fill="none" stroke="#1240e0" stroke-width="2.5" stroke-dasharray="5 4"/>'+tx(100,186,'데이터·GND만','middle',MU)
+ +'<circle cx="213" cy="84" r="6" fill="#0b0d14"/>'+tx(224,104,'WAGO','start')+tx(224,128,'굵은 선 18AWG','start',MU)+tx(224,148,'','start','data-f="nd" class="num"')+bx(174,178,78,28,'#fff4dc')+tx(213,197,'중심점','middle','font-weight="600"')
+ +tx(8,476,'지금 서보 합계','start')+tx(8,508,'','start','data-f="cs" class="num" style="font-size:26px"')+tx(120,508,'','start','data-f="cw" '+MU)+tx(254,476,'얇은 선 한계 1.5A','start')+tx(254,498,'28AWG로 낮춰 가정','start',MU),
+chain:bx(20,104,400,54,'#e2f3e9')+tx(220,126,'서보 어댑터 (한계 5A)','middle','font-weight="600"')+tx(96,150,'H3')+tx(344,150,'H5')
+ +tx(8,420,'지금 서보 합계','start')+tx(8,452,'','start','data-f="cs" class="num" style="font-size:26px"')+tx(8,474,'','start','data-f="cw" '+MU)+tx(8,508,'얇은 선 한계 1.5A','start')+tx(8,528,'28AWG로 낮춰 가정','start',MU)};
+$('ci').innerHTML=Object.keys(NET).map(n=>{const N=NET[n];return `<g id="n-${n}">`+N.W.map(w=>`<path data-w="${w[0]}" d="${w[1]}" fill="none" stroke-width="6"/><path data-p="${w[0]}" d="${w[1]}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 9"/>`).join('')+common(n)+extra[n]
++(n==='chain'?N.W.slice(2).map(w=>{const [x,y]=w[1].match(/\d+/g).map(Number),m=(y+ +w[1].split('V')[1])/2+5;return tx(x+12,m,'','start',`data-f="${w[0]}" class="num"`)}).join(''):'')
++N.pos.map(([x,y],j)=>`<g class="sv" data-j="${j}" role="button" tabindex="0">${bx(x,y,N.bw,48,'#fff').replace('<rect','<rect data-b="'+j+'"')}${tx(x+9,y+20,NM[j],'start','font-weight="600"')}${tx(x+N.bw-9,y+20,'','end',`data-i="${j}" class="num"`)}<text data-m="${j}" x="${x+9}" y="${y+39}" font-size="13" ${MU}></text></g>`).join('')+'</g>'}).join('');
 const col=r=>r>1.0025?'#c81e1e':r>.75?'#b45f06':'#0f7a3f';
-function circ(k){kk=k;const s=S[view],q=s.Q[Math.min(k,s.Q.length-1)],V=+$('v').value,dt=Math.min(.1,Math.max(0,(performance.now()-last)/1000));last=performance.now();
-for(const [id,,lim,js] of W){const a=js.reduce((x,j)=>x+q.I[j],0),c=col(a/lim);$(id).setAttribute('stroke',c);flow[id]=((flow[id]||0)-a*dt*40)%14;$(id+'f').setAttribute('stroke-dashoffset',flow[id]);const t=$(id+'t');if(t){t.textContent=a.toFixed(2)+'A';t.style.fill=c}}
-const A=q.I.reduce((a,b)=>a+b,0);q.I.forEach((a,j)=>{const J=jam.has(K[j]);$('i'+j).textContent=a.toFixed(2)+'A';$('m'+j).textContent=J?`막힘 · 토크 ${q.D[j]}%`:`토크 ${q.D[j]}% · 막히면 ${(.027*V/12*q.D[j]).toFixed(2)}A`;$('b'+j).setAttribute('fill',J?'#fde4e4':'#fff')});
-$('cv').textContent=V.toFixed(1)+'V';$('ct').textContent=A.toFixed(2)+'A';$('ct').style.fill=col(A/5);$('cs').textContent=A.toFixed(2)+'A';$('cs').style.fill=col(A/5);$('cw').textContent='약 '+(A*V).toFixed(1)+'W';
+function circ(k){kk=k;const n=NETOF[view],g=$('n-'+n),q$=s=>g.querySelector(s),s=S[view],q=s.Q[Math.min(k,s.Q.length-1)],V=+$('v').value,dt=Math.min(.1,Math.max(0,(performance.now()-last)/1000));last=performance.now();
+for(const [id,,lim,js] of NET[n].W){const a=js.reduce((x,j)=>x+q.I[j],0),c=col(a/lim);q$(`[data-w=${id}]`).setAttribute('stroke',c);flow[id]=((flow[id]||0)-a*dt*40)%14;q$(`[data-p=${id}]`).setAttribute('stroke-dashoffset',flow[id]);const t=q$(`[data-f=${id}]`);if(t){t.textContent=a.toFixed(2)+'A';t.style.fill=c}}
+q.I.forEach((a,j)=>{const J=jam.has(K[j]);q$(`[data-i="${j}"]`).textContent=a.toFixed(2)+'A';q$(`[data-m="${j}"]`).textContent=J?`막힘 · 토크 ${q.D[j]}%`:`토크 ${q.D[j]}% · 막히면 ${stall(q.D[j],V).toFixed(2)}A`;q$(`[data-b="${j}"]`).setAttribute('fill',J?'#fde4e4':'#fff')});
+q$('[data-f=cv]').textContent=V.toFixed(1)+'V';const t=q$('[data-f=cs]');t.textContent=q.s.toFixed(2)+'A';t.style.fill=col(q.s/NET[n].fuse);q$('[data-f=cw]').textContent='약 '+(q.s*V).toFixed(1)+'W';
 $('cur').setAttribute('transform',`translate(${cx(Math.min(k,s.Q.length-1))} 0)`)}
 let cx=()=>0;
-function chart(){const w=innerWidth<520?330:600,xe=w-14;$('ch').setAttribute('viewBox',`0 -24 ${w} 212`);const Q=S[view].Q,h3=Q.map(q=>q.I[4]+q.I[5]),h5=Q.map(q=>q.I[0]+q.I[1]+q.I[2]+q.I[3]),mx=Math.max(2.4,...h3,...h5)*1.05,n=Q.length-1;cx=k=>46+k/n*(xe-46);const y=a=>160-a/mx*145;
+function chart(){const w=innerWidth<520?330:600,xe=w-14;$('ch').setAttribute('viewBox',`0 -24 ${w} 212`);const Q=S[view].Q,A=Q.map(q=>q.a),B=Q.map(q=>q.s),mx=Math.max(1.8,...B)*1.05,n=Q.length-1;cx=k=>46+k/n*(xe-46);const y=a=>160-a/mx*145;
 const ln=(a,c,e='')=>`<polyline fill="none" stroke="${c}" stroke-width="3" ${e} points="${a.map((v,i)=>i%3&&i!==n?'':cx(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
-$('ch').innerHTML=`<path d="M46 15V160H${xe}" fill="none" stroke="#6f7783"/><path d="M46 ${y(2)}H${xe}" stroke="#c81e1e" stroke-dasharray="6 5"/>`+tx(xe-2,y(2)-5,'선 한계 2.0A','end','style="fill:#c81e1e"')+tx(40,y(2)+5,'2A','end')+tx(40,165,'0A','end')+tx(46,181,'0초')+tx(xe,181,(n/100).toFixed(1)+'초','end')+ln(h3,'#1240e0')+ln(h5,'#7a3cc8','stroke-dasharray="9 4"')
-+`<path d="M46 -10h22" stroke="#1240e0" stroke-width="3"/>`+tx(74,-5,'H3 오른팔','start')+`<path d="M160 -10h22" stroke="#7a3cc8" stroke-width="3" stroke-dasharray="9 4"/>`+tx(188,-5,'H5 목+왼팔','start')+'<path id="cur" d="M0 15V160" stroke="#0b0d14" stroke-width="1.5"/>'}
-function panel(){chart();circ(kk);[...$('vs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===view));document.querySelectorAll('.sv').forEach(g=>{const j=+g.dataset.j;g.setAttribute('aria-pressed',jam.has(K[j]));g.setAttribute('aria-label',NM[j]+' 막힘 켜고 끄기')})}
-T.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['지금 코드','도면 배분표','구간별 최적화'][i];b.onclick=()=>{view=i;panel()};$('vs').append(b)});
+$('ch').innerHTML=`<path d="M46 15V160H${xe}" fill="none" stroke="#6f7783"/><path d="M46 ${y(TH)}H${xe}" stroke="#c81e1e" stroke-dasharray="6 5"/>`+tx(xe-2,y(TH)-5,'얇은 선 한계 1.5A','end','style="fill:#c81e1e"')+tx(40,y(TH)+5,'1.5A','end')+tx(40,165,'0A','end')+tx(46,181,'0초')+tx(xe,181,(n/100).toFixed(1)+'초','end')+ln(B,'#7a3cc8','stroke-dasharray="9 4"')+ln(A,'#1240e0')
++`<path d="M46 -10h22" stroke="#1240e0" stroke-width="3"/>`+tx(74,-5,'가장 센 얇은 선','start')+`<path d="M190 -10h22" stroke="#7a3cc8" stroke-width="3" stroke-dasharray="9 4"/>`+tx(218,-5,'서보 전체','start')+'<path id="cur" d="M0 15V160" stroke="#0b0d14" stroke-width="1.5"/>'}
+function panel(){for(const n in NET)$('n-'+n).style.display=n===NETOF[view]?'':'none';chart();circ(kk);[...$('vs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===view));document.querySelectorAll('.sv').forEach(g=>{const j=+g.dataset.j;g.setAttribute('aria-pressed',jam.has(K[j]));g.setAttribute('aria-label',NM[j]+' 막힘 켜고 끄기')})}
+T.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['지금 코드','이전 배선','최종 배선'][i];b.onclick=()=>{view=i;panel()};$('vs').append(b)});
 const block=k=>jam.set(k,S.map(s=>s.Q[Math.min(kk,s.Q.length-1)][k]||0));
 const rejam=()=>{info();S.forEach((s,i)=>draw('r'+i,s.Q[Math.min(kk,s.Q.length-1)]))};
 document.querySelectorAll('.sv').forEach(g=>{const f=()=>{const k=K[g.dataset.j];jam.has(k)?jam.delete(k):block(k);rejam()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});

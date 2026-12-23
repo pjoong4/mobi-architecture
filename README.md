@@ -11,9 +11,10 @@
 - [전체 결선도](https://pjoong4.github.io/mobi-architecture/#flow)
 - [보드별 결선 · 데이터시트](https://pjoong4.github.io/mobi-architecture/#detail)
 - [전원 분배 · 안전](https://pjoong4.github.io/mobi-architecture/#power)
+- [서보 전원 상세 결선 · 조립 순서](https://pjoong4.github.io/mobi-architecture/#servo-wiring)
 - [ROS 2 토픽](https://pjoong4.github.io/mobi-architecture/#ros)
 - [시리얼 명령표](https://pjoong4.github.io/mobi-architecture/#serial)
 - [층별 배치](https://pjoong4.github.io/mobi-architecture/#layers)
 - [폴더 ↔ 보드](https://pjoong4.github.io/mobi-architecture/#repo)
 - [체크리스트 · 미도착](https://pjoong4.github.io/mobi-architecture/#open)
-- [몸짓 속도 시뮬레이션](https://pjoong4.github.io/mobi-architecture/gesture.html): 모터 회로의 실시간 소비전류 포함 · 서보 선 26AWG(2.0A) 가정, 실측 전 계산값
+- [몸짓 속도 시뮬레이션](https://pjoong4.github.io/mobi-architecture/gesture.html): 최종 배선과 이전 배선의 속도·소비전류 비교 · 서보 선 28AWG(1.5A) 가정, 실측 전 계산값
