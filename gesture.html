@@ -21,64 +21,70 @@ button:focus-visible,input:focus-visible{outline:3px solid #e2470f;outline-offse
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .box{border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center}
 .box b{display:block}.box svg{display:block;width:100%;max-width:340px;margin:0 auto}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.amp{font-size:14px;color:var(--mute)}.ok{color:#0f6b3a;font-weight:700}.bad{color:#c81e1e;font-weight:700}
 .time{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 #msg{margin:14px 0 0;font-weight:600;font-size:18px}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{background:var(--soft);font-size:14px;color:var(--mute)}
-@media(max-width:520px){h1{font-size:25px}.box{padding:10px 4px}.box b{font-size:14px}}
+@media(max-width:520px){h1{font-size:25px}.box{padding:10px 4px}.box b{font-size:13px;min-height:42px}.three{gap:6px}.amp{font-size:12px}.time{font-size:22px}}
 </style>
 </head>
 <body>
 <main>
 <h1>모비 몸짓 속도 비교</h1>
-<p class="mute">서보 최대 토크를 25~30%로 제한하면 몸짓이 얼마나 느려지는지 실제 시간으로 보여 줍니다. 몸짓을 누르면 두 로봇이 동시에 움직입니다.</p>
+<p class="mute">서보 선(26AWG, 2.0A)과 어댑터(5A)를 지키도록 몸짓마다 토크를 나눴을 때 얼마나 느려지는지 실제 시간으로 보여 줍니다. 몸짓을 누르면 세 로봇이 동시에 움직입니다.</p>
 <div class="bar" id="gs" role="group" aria-label="몸짓 선택"></div>
 <div class="row">
-<label for="sp">제한 후 최대 속도</label><input type="range" id="sp" min="30" max="120" step="5" value="55"><strong id="spo">55°/s</strong>
+<label for="v">배터리 전압</label><input type="range" id="v" min="9.9" max="12.6" step="0.1" value="11.1"><strong id="vo"></strong>
 <label><input type="checkbox" id="loop"> 반복 재생</label>
 </div>
-<div class="two">
-<div class="box"><b>지금 코드 (120°/s)</b><svg id="r0" viewBox="0 0 260 226" role="img" aria-label="지금 속도의 모비"></svg><div class="time" id="t0"></div></div>
-<div class="box"><b>토크 제한 후</b><svg id="r1" viewBox="0 0 260 226" role="img" aria-label="토크 제한 후 속도의 모비"></svg><div class="time" id="t1"></div></div>
-</div>
+<div class="three" id="bx"></div>
 <p id="msg" aria-live="polite" aria-atomic="true"></p>
-<h2>몸짓별 시간 (<span id="ths">55</span>°/s 기준)</h2>
-<div class="wrap"><table><thead><tr><th>몸짓</th><th>지금</th><th>제한 후</th><th>차이</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>몸짓별 시간과 토크 배분</h2>
+<div class="wrap"><table><thead><tr><th>몸짓</th><th>지금 코드</th><th>몸짓별 배분</th><th>고정값</th><th>힘을 더 주는 서보</th></tr></thead><tbody id="tb"></tbody></table></div>
 <h2>알아 둘 점</h2>
 <ul>
-<li>몸짓은 <a href="https://github.com/carebot-team/care-robot/blob/main/ros2_ws/src/care_hardware/care_hardware/servo_motion.py">servo_motion.py</a>의 값(2026-12-22)을 옮겼고, 속도에 맞춰 시간을 늘린 모습입니다. 시간을 늘리지 않고 속도만 줄이면 도리도리처럼 동작이 끝까지 가지 못합니다.</li>
-<li><b>55°/s는 계산한 추정치입니다.</b> 서보 1개에 토크 250(25%)을 저장하고 60°를 움직여 보세요. 약 1.1초면 계산과 맞고, 다르면 위 막대를 실측 속도에 맞춰 다시 보면 됩니다.</li>
-<li>정면에서 본 단순한 그림이라 실제 모비의 모양이나 관절 움직임과는 차이가 있습니다.</li>
-<li>토크를 제한하는 이유와 전류 계산은 <a href="./#power">결선도의 전원 분배</a>에 있습니다.</li>
+<li><b>실물 시험 전 설계값입니다.</b> 전류와 속도는 규격서와 3D 모델 무게로 계산했습니다. 전류는 그 줄의 서보가 모두 막혔을 때이고, 서보 오차 10%를 더하면 선마다 약 2.2A까지 갈 수 있습니다.</li>
+<li><b>고정값</b>은 막힘 감지와 토크 상한 코드를 만들기 전까지 쓰는 값입니다. 안전하지만 많이 느립니다.</li>
+<li>사용 전에 지킬 조건(선 굵기 확인, 서보 1개 실측 등)은 <a href="./#power">결선도의 전원 분배</a>에 있습니다.</li>
+<li>몸짓은 <a href="https://github.com/carebot-team/care-robot/blob/main/ros2_ws/src/care_hardware/care_hardware/servo_motion.py">servo_motion.py</a>의 값(2026-12-23)을 옮겼습니다. 팀 코드에는 아직 토크 배분이 들어 있지 않습니다.</li>
+<li>정면에서 본 단순한 그림이라 실제 모비의 모양과는 다릅니다. 가속과 기어 마찰은 넣지 않았습니다.</li>
 </ul>
 </main>
 <script>
+const K=['pan','tilt','lp','lr','rp','rr'],NEED=[1.27,2.79,.92,.76,.92,.76],BOOT=[15,23,13,13,25,25],FULL=[100,100,100,100,100,100];
 const G={
-wave:['손 흔들기',[[0,{rp:0,rr:0}],[.5,{rp:60,rr:45}],[.8,{rp:60,rr:20}],[1.1,{rp:60,rr:45}],[1.4,{rp:60,rr:20}],[1.7,{rp:60,rr:45}],[2.2,{rp:0,rr:0}]]],
-flap:['파닥이기',[[0,{lr:0,rr:0}],[.35,{lr:35,rr:35}],[.7,{lr:5,rr:5}],[1.05,{lr:35,rr:35}],[1.4,{lr:5,rr:5}],[1.75,{lr:35,rr:35}],[2.1,{lr:0,rr:0}]]],
-shake:['도리도리',[[0,{pan:0}],[.3,{pan:20}],[.7,{pan:-20}],[1.1,{pan:20}],[1.5,{pan:0}]]],
-nod:['끄덕이기',[[0,{tilt:0}],[.3,{tilt:15}],[.6,{tilt:0}],[.9,{tilt:15}],[1.2,{tilt:0}]]],
-droop:['처지기',[[0,{lp:0,rp:0,tilt:0}],[1.5,{lp:-20,rp:-20,tilt:15}]]]};
-const $=i=>document.getElementById(i),R=Math.PI/180;let cur='wave',raf=0;
+wave:['손 흔들기',[[0,{rp:0,rr:0}],[.5,{rp:60,rr:45}],[.8,{rp:60,rr:20}],[1.1,{rp:60,rr:45}],[1.4,{rp:60,rr:20}],[1.7,{rp:60,rr:45}],[2.2,{rp:0,rr:0}]],[23,27,10,10,38,32],3.6,'오른팔 38 / 32%'],
+flap:['파닥이기',[[0,{lr:0,rr:0}],[.35,{lr:35,rr:35}],[.7,{lr:5,rr:5}],[1.05,{lr:35,rr:35}],[1.4,{lr:5,rr:5}],[1.75,{lr:35,rr:35}],[2.1,{lr:0,rr:0}]],[11,23,8,28,10,28],4.0,'양팔 2축 28%'],
+shake:['도리도리',[[0,{pan:0}],[.3,{pan:20}],[.7,{pan:-20}],[1.1,{pan:20}],[1.5,{pan:0}]],[32,23,8,7,10,10],2.6,'목 좌우 32%'],
+nod:['끄덕이기',[[0,{tilt:0}],[.3,{tilt:15}],[.6,{tilt:0}],[.9,{tilt:15}],[1.2,{tilt:0}]],[11,34,10,10,10,10],1.2,'목 위아래 34%'],
+droop:['처지기',[[0,{lp:0,rp:0,tilt:0}],[1.5,{lp:-20,rp:-20,tilt:15}]],[15,28,15,10,15,10],1.5,'목 위아래 28%, 양팔 1축 15%']};
+const T=['지금 코드 (제한 없음)','몸짓별 배분','고정값 (구현 전)'];
+const $=i=>document.getElementById(i),R=Math.PI/180;let cur='wave',raf=0,S=[];
+$('bx').innerHTML=T.map((n,i)=>`<div class="box"><b>${n}</b><svg id="r${i}" viewBox="0 0 260 226" role="img" aria-label="${n}의 모비"></svg><div class="time" id="t${i}"></div><div class="amp" id="a${i}"></div></div>`).join('');
 const len=g=>G[g][1].at(-1)[0];
-function peak(g){let p=0;const F=G[g][1];for(let i=1;i<F.length;i++)for(const k in F[i][1])p=Math.max(p,Math.abs(F[i][1][k]-F[i-1][1][k])/(F[i][0]-F[i-1][0]));return p}
-const scale=g=>Math.max(1,peak(g)/+$('sp').value);
+function peaks(g){const p={},F=G[g][1];for(let i=1;i<F.length;i++)for(const k in F[i][1])p[k]=Math.max(p[k]||0,Math.abs(F[i][1][k]-F[i-1][1][k])/(F[i][0]-F[i-1][0]));return p}
+const cap=(d,j,V)=>Math.max(1,270*V/12*(d[j]/100-NEED[j]/30));
+const bootLen=g=>{const p=peaks(g);return len(g)*Math.max(1,...Object.keys(p).map(k=>p[k]/(.9*cap(BOOT,K.indexOf(k),10.5))))};
+const dur=(g,m)=>[len(g),G[g][3],bootLen(g)][m],duty=(g,m)=>[FULL,G[g][2],BOOT][m];
 function pose(g,t){const F=G[g][1];if(t>=len(g))return F.at(-1)[1];const i=F.findIndex((f,n)=>n&&t<=f[0]),a=F[i-1],b=F[i],u=(t-a[0])/(b[0]-a[0]),o={};for(const k in b[1])o[k]=a[1][k]+(b[1][k]-a[1][k])*u;return o}
+function sim(m){const V=+$('v').value,L=dur(cur,m),d=duty(cur,m),s=L/len(cur),c={},Q=[],dt=.01;let er=0;
+for(let i=0;i<(L+3)/dt;i++){const g=pose(cur,i*dt/s);let mv=0;for(const k in g){const l=(m?cap(d,K.indexOf(k),V):120)*dt;c[k]??=0;const q=Math.max(-l,Math.min(l,g[k]-c[k]));c[k]+=q;mv=Math.max(mv,Math.abs(q));er=Math.max(er,Math.abs(g[k]-c[k]))}Q.push({...c});if(i*dt>L&&mv<1e-6)break}
+const A=a=>a.reduce((x,j)=>x+d[j],0)*.027*V/12;return{Q,er,L,h3:A([4,5]),h5:A([0,1,2,3])}}
 function draw(id,p){const L=78,arm=(s,pi=0,ro=0)=>{const x=130+s*52,y=110,X=x+s*L*Math.sin(ro*R),Y=y+L*Math.cos(ro*R)*Math.cos(pi*R);return `<line x1="${x}" y1="${y}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="#1240e0" stroke-width="13" stroke-linecap="round"/>`};
 const dx=46*Math.sin((p.pan||0)*R),dy=40*Math.sin((p.tilt||0)*R),eye=x=>`<rect x="${(x+dx).toFixed(1)}" y="${(38+dy).toFixed(1)}" width="18" height="24" rx="8" fill="#4aa8ff"/>`;
 $(id).innerHTML=`<rect x="86" y="94" width="88" height="112" rx="12" fill="#eef2ff" stroke="#6f7783"/>${arm(-1,p.rp,p.rr)}${arm(1,p.lp,p.lr)}<rect x="72" y="20" width="116" height="66" rx="12" fill="#111"/>${eye(100)}${eye(142)}`}
-function info(){const s=scale(cur),l=len(cur),v=$('sp').value;$('spo').textContent=v+'°/s';$('ths').textContent=v;
-$('t0').textContent=l.toFixed(1)+'초';$('t1').textContent=(l*s).toFixed(1)+'초';
-$('msg').textContent=G[cur][0]+(s>1.01?`: ${s.toFixed(1)}배 느려집니다`:': 느려지지 않습니다');
-$('tb').innerHTML=Object.keys(G).map(g=>{const k=scale(g),d=len(g);return `<tr><td>${G[g][0]}</td><td>${d.toFixed(1)}초</td><td>${(d*k).toFixed(1)}초</td><td>${k>1.01?k.toFixed(1)+'배 느려짐':'그대로'}</td></tr>`}).join('');
+function info(){$('vo').textContent=(+$('v').value).toFixed(1)+'V';S=[0,1,2].map(sim);
+S.forEach((s,i)=>{$('t'+i).textContent=s.L.toFixed(1)+'초';const c=x=>`<span class="${x>2.005?'bad':'ok'}">${x.toFixed(1)}A</span>`;$('a'+i).innerHTML=`모두 막히면<br>H3 ${c(s.h3)} · H5 ${c(s.h5)}`});
+const e=S[1].er;$('msg').textContent=`${G[cur][0]}: 배분하면 ${(S[1].L/S[0].L).toFixed(1)}배 시간, `+(e<1?'동작은 끝까지 따라갑니다':`목표보다 최대 ${Math.round(e)}° 뒤처집니다`);
+$('tb').innerHTML=Object.keys(G).map(g=>`<tr><td>${G[g][0]}</td><td>${dur(g,0).toFixed(1)}초</td><td><b>${dur(g,1).toFixed(1)}초</b></td><td>${dur(g,2).toFixed(1)}초</td><td>${G[g][4]}</td></tr>`).join('');
 for(const b of $('gs').children)b.setAttribute('aria-pressed',b.dataset.g===cur)}
-function play(){cancelAnimationFrame(raf);info();const s=scale(cur),l=len(cur);let st=performance.now();
-const f=n=>{const t=Math.max(0,(n-st)/1000);draw('r0',pose(cur,t));draw('r1',pose(cur,t/s));
-if(t<l*s+.05)raf=requestAnimationFrame(f);else if($('loop').checked){if(t>l*s+.8)st=n;raf=requestAnimationFrame(f)}};f(st)}
+const rest=()=>{cancelAnimationFrame(raf);[0,1,2].forEach(i=>draw('r'+i,{}))};
+function play(){cancelAnimationFrame(raf);info();const n=Math.max(...S.map(s=>s.Q.length));let st=performance.now();
+const f=t=>{const k=Math.max(0,Math.floor((t-st)/10));S.forEach((s,i)=>draw('r'+i,s.Q[Math.min(k,s.Q.length-1)]));if(k<n)raf=requestAnimationFrame(f);else if($('loop').checked){if(k>n+80)st=t;raf=requestAnimationFrame(f)}};f(st)}
 for(const g in G){const b=document.createElement('button');b.dataset.g=g;b.textContent='▶ '+G[g][0];b.onclick=()=>{cur=g;play()};$('gs').append(b)}
-$('sp').oninput=()=>{cancelAnimationFrame(raf);info();draw('r0',{});draw('r1',{})};
-$('loop').onchange=e=>{if(e.target.checked)play()};
-info();draw('r0',{});draw('r1',{});
+$('v').oninput=()=>{rest();info()};$('loop').onchange=e=>{if(e.target.checked)play()};
+info();rest();
 </script>
 </body>
 </html>
