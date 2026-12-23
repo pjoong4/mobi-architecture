@@ -16,4 +16,4 @@
 - [층별 배치](https://pjoong4.github.io/mobi-architecture/#layers)
 - [폴더 ↔ 보드](https://pjoong4.github.io/mobi-architecture/#repo)
 - [체크리스트 · 미도착](https://pjoong4.github.io/mobi-architecture/#open)
-- [몸짓 속도 시뮬레이션](https://pjoong4.github.io/mobi-architecture/gesture.html): 서보 선 26AWG(2.0A) 가정, 실측 전 계산값
+- [몸짓 속도 시뮬레이션](https://pjoong4.github.io/mobi-architecture/gesture.html): 모터 회로의 실시간 소비전류 포함 · 서보 선 26AWG(2.0A) 가정, 실측 전 계산값
