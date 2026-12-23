@@ -32,7 +32,7 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{ba
 <body>
 <main>
 <h1>모비 몸짓 속도 비교</h1>
-<p class="mute">서보 선(26AWG, 2.0A)과 어댑터(5A)를 지키도록 몸짓마다 토크를 나눴을 때 얼마나 느려지는지 실제 시간으로 보여 줍니다. 몸짓을 누르면 세 로봇이 동시에 움직입니다.</p>
+<p class="mute"><b>서보 선이 26AWG(2.0A)라고 가정하고</b>, 지금 도면대로 H3에 오른팔, H5에 목과 왼팔을 연결했을 때의 속도입니다. 가운데는 도면의 배분표, 오른쪽은 동작 구간마다 토크와 시간을 다시 맞춘 최적화 값입니다.</p>
 <div class="bar" id="gs" role="group" aria-label="몸짓 선택"></div>
 <div class="row">
 <label for="v">배터리 전압</label><input type="range" id="v" min="9.9" max="12.6" step="0.1" value="11.1"><strong id="vo"></strong>
@@ -40,12 +40,17 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{ba
 </div>
 <div class="three" id="bx"></div>
 <p id="msg" aria-live="polite" aria-atomic="true"></p>
-<h2>몸짓별 시간과 토크 배분</h2>
-<div class="wrap"><table><thead><tr><th>몸짓</th><th>지금 코드</th><th>몸짓별 배분</th><th>고정값</th><th>힘을 더 주는 서보</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>몸짓별 시간</h2>
+<div class="wrap"><table><thead><tr><th>몸짓</th><th>지금 코드</th><th>도면 배분표</th><th>구간별 최적화</th><th>가장 빠른 관절</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>최적화한 토크 배분 (%)</h2>
+<div class="wrap"><table><thead><tr><th>구간</th><th>목 좌우 / 위아래</th><th>왼팔 1축 / 2축</th><th>오른팔 1축 / 2축</th><th>H3</th><th>H5</th></tr></thead><tbody id="tq"></tbody></table></div>
+<p class="mute">전류는 완충 12.6V에서 그 선의 서보가 모두 막혔을 때의 계산값입니다. 상한은 한 축 40%, 선마다 합계 70%입니다.</p>
 <h2>알아 둘 점</h2>
 <ul>
 <li><b>실물 시험 전 설계값입니다.</b> 전류와 속도는 규격서와 3D 모델 무게로 계산했습니다. 전류는 그 줄의 서보가 모두 막혔을 때이고, 서보 오차 10%를 더하면 선마다 약 2.2A까지 갈 수 있습니다.</li>
-<li><b>고정값</b>은 막힘 감지와 토크 상한 코드를 만들기 전까지 쓰는 값입니다. 안전하지만 많이 느립니다.</li>
+<li><b>전선 굵기는 아직 확인되지 않았습니다.</b> 28AWG(1.5A)이면 이 배분을 쓸 수 없습니다.</li>
+<li>시간은 10.5V에서 계산한 최고 속도의 90%로 잡았습니다. 손 흔들기는 동작 중에 토크를 두 번 바꾸며, 낮출 서보를 먼저 낮춘 뒤 올려야 합니다.</li>
+<li>막힘 감지와 토크 상한 코드를 만들기 전에는 더 느린 고정값을 씁니다: <span id="bt"></span>.</li>
 <li>사용 전에 지킬 조건(선 굵기 확인, 서보 1개 실측 등)은 <a href="./#power">결선도의 전원 분배</a>에 있습니다.</li>
 <li>몸짓은 <a href="https://github.com/carebot-team/care-robot/blob/main/ros2_ws/src/care_hardware/care_hardware/servo_motion.py">servo_motion.py</a>의 값(2026-12-23)을 옮겼습니다. 팀 코드에는 아직 토크 배분이 들어 있지 않습니다.</li>
 <li>정면에서 본 단순한 그림이라 실제 모비의 모양과는 다릅니다. 가속과 기어 마찰은 넣지 않았습니다.</li>
@@ -59,32 +64,41 @@ flap:['파닥이기',[[0,{lr:0,rr:0}],[.35,{lr:35,rr:35}],[.7,{lr:5,rr:5}],[1.05
 shake:['도리도리',[[0,{pan:0}],[.3,{pan:20}],[.7,{pan:-20}],[1.1,{pan:20}],[1.5,{pan:0}]],[32,23,8,7,10,10],2.6,'목 좌우 32%'],
 nod:['끄덕이기',[[0,{tilt:0}],[.3,{tilt:15}],[.6,{tilt:0}],[.9,{tilt:15}],[1.2,{tilt:0}]],[11,34,10,10,10,10],1.2,'목 위아래 34%'],
 droop:['처지기',[[0,{lp:0,rp:0,tilt:0}],[1.5,{lp:-20,rp:-20,tilt:15}]],[15,28,15,10,15,10],1.5,'목 위아래 28%, 양팔 1축 15%']};
-const T=['지금 코드 (제한 없음)','몸짓별 배분','고정값 (구현 전)'];
+// 구간별 최적화: d=토크(%), 숫자=각 구간 시간(초)
+const O={wave:[[.8,.35,.35,.35,.35,.8],[23,27,10,10,40,30],[23,27,10,10,15,40]],flap:[[.65,.6,.6,.6,.6,.65],[11,23,8,28,10,28]],shake:[[.4,.7,.7,.4],[32,23,8,7,10,10]],nod:[[.3,.3,.3,.3],[11,34,10,10,10,10]],droop:[[1.5],[15,28,15,10,15,10]]};
+const odd=(g,i)=>g==='wave'&&i>0&&i<5?O[g][2]:O[g][1];
+const T=['지금 코드 (제한 없음)','도면 배분표','구간별 최적화'];
 const $=i=>document.getElementById(i),R=Math.PI/180;let cur='wave',raf=0,S=[];
 $('bx').innerHTML=T.map((n,i)=>`<div class="box"><b>${n}</b><svg id="r${i}" viewBox="0 0 260 226" role="img" aria-label="${n}의 모비"></svg><div class="time" id="t${i}"></div><div class="amp" id="a${i}"></div></div>`).join('');
+const amp=(d,a,V)=>a.reduce((x,j)=>x+d[j],0)*.027*V/12;
 const len=g=>G[g][1].at(-1)[0];
 function peaks(g){const p={},F=G[g][1];for(let i=1;i<F.length;i++)for(const k in F[i][1])p[k]=Math.max(p[k]||0,Math.abs(F[i][1][k]-F[i-1][1][k])/(F[i][0]-F[i-1][0]));return p}
 const cap=(d,j,V)=>Math.max(1,270*V/12*(d[j]/100-NEED[j]/30));
 const bootLen=g=>{const p=peaks(g);return len(g)*Math.max(1,...Object.keys(p).map(k=>p[k]/(.9*cap(BOOT,K.indexOf(k),10.5))))};
-const dur=(g,m)=>[len(g),G[g][3],bootLen(g)][m],duty=(g,m)=>[FULL,G[g][2],BOOT][m];
+const top1=g=>Math.round(Math.max(...O[g][0].flatMap((t,i)=>Object.keys(G[g][1][i+1][1]).map(k=>Math.abs(G[g][1][i+1][1][k]-G[g][1][i][1][k])/t))));
+const dur=(g,m)=>[len(g),G[g][3],O[g][0].reduce((a,b)=>a+b,0)][m];
 function pose(g,t){const F=G[g][1];if(t>=len(g))return F.at(-1)[1];const i=F.findIndex((f,n)=>n&&t<=f[0]),a=F[i-1],b=F[i],u=(t-a[0])/(b[0]-a[0]),o={};for(const k in b[1])o[k]=a[1][k]+(b[1][k]-a[1][k])*u;return o}
-function sim(m){const V=+$('v').value,L=dur(cur,m),d=duty(cur,m),s=L/len(cur),c={},Q=[],dt=.01;let er=0;
-for(let i=0;i<(L+3)/dt;i++){const g=pose(cur,i*dt/s);let mv=0;for(const k in g){const l=(m?cap(d,K.indexOf(k),V):120)*dt;c[k]??=0;const q=Math.max(-l,Math.min(l,g[k]-c[k]));c[k]+=q;mv=Math.max(mv,Math.abs(q));er=Math.max(er,Math.abs(g[k]-c[k]))}Q.push({...c});if(i*dt>L&&mv<1e-6)break}
-const A=a=>a.reduce((x,j)=>x+d[j],0)*.027*V/12;return{Q,er,L,h3:A([4,5]),h5:A([0,1,2,3])}}
+// 최적화 시간 t를 원래 키프레임 시간과 구간 번호로 바꾼다
+function warp(g,t){const F=G[g][1],D=O[g][0];let a=0;for(let i=0;i<D.length;i++){if(t<a+D[i])return[F[i][0]+(t-a)/D[i]*(F[i+1][0]-F[i][0]),i];a+=D[i]}return[len(g),D.length-1]}
+function sim(m){const V=+$('v').value,L=dur(cur,m),s=L/len(cur),c={},Q=[],dt=.01;let er=0;
+for(let i=0;i<(L+3)/dt;i++){const w=m===2?warp(cur,i*dt):[i*dt/s,0],d=m===0?FULL:m===1?G[cur][2]:odd(cur,w[1]),g=pose(cur,w[0]);let mv=0;for(const k in g){const l=(m?cap(d,K.indexOf(k),V):120)*dt;c[k]??=0;const q=Math.max(-l,Math.min(l,g[k]-c[k]));c[k]+=q;mv=Math.max(mv,Math.abs(q));er=Math.max(er,Math.abs(g[k]-c[k]))}Q.push({...c});if(i*dt>L&&mv<1e-6)break}
+const ds=m===0?[FULL]:m===1?[G[cur][2]]:O[cur].slice(1),A=a=>Math.max(...ds.map(d=>amp(d,a,V)));return{Q,er,L,h3:A([4,5]),h5:A([0,1,2,3])}}
 function draw(id,p){const L=78,arm=(s,pi=0,ro=0)=>{const x=130+s*52,y=110,X=x+s*L*Math.sin(ro*R),Y=y+L*Math.cos(ro*R)*Math.cos(pi*R);return `<line x1="${x}" y1="${y}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="#1240e0" stroke-width="13" stroke-linecap="round"/>`};
 const dx=46*Math.sin((p.pan||0)*R),dy=40*Math.sin((p.tilt||0)*R),eye=x=>`<rect x="${(x+dx).toFixed(1)}" y="${(38+dy).toFixed(1)}" width="18" height="24" rx="8" fill="#4aa8ff"/>`;
 $(id).innerHTML=`<rect x="86" y="94" width="88" height="112" rx="12" fill="#eef2ff" stroke="#6f7783"/>${arm(-1,p.rp,p.rr)}${arm(1,p.lp,p.lr)}<rect x="72" y="20" width="116" height="66" rx="12" fill="#111"/>${eye(100)}${eye(142)}`}
 function info(){$('vo').textContent=(+$('v').value).toFixed(1)+'V';S=[0,1,2].map(sim);
 S.forEach((s,i)=>{$('t'+i).textContent=s.L.toFixed(1)+'초';const c=x=>`<span class="${x>2.005?'bad':'ok'}">${x.toFixed(1)}A</span>`;$('a'+i).innerHTML=`모두 막히면<br>H3 ${c(s.h3)} · H5 ${c(s.h5)}`});
-const e=S[1].er;$('msg').textContent=`${G[cur][0]}: 배분하면 ${(S[1].L/S[0].L).toFixed(1)}배 시간, `+(e<1?'동작은 끝까지 따라갑니다':`목표보다 최대 ${Math.round(e)}° 뒤처집니다`);
-$('tb').innerHTML=Object.keys(G).map(g=>`<tr><td>${G[g][0]}</td><td>${dur(g,0).toFixed(1)}초</td><td><b>${dur(g,1).toFixed(1)}초</b></td><td>${dur(g,2).toFixed(1)}초</td><td>${G[g][4]}</td></tr>`).join('');
+const e=S[2].er;$('msg').textContent=`${G[cur][0]}: 최적화하면 ${S[2].L.toFixed(1)}초, 지금 코드의 ${(S[2].L/S[0].L).toFixed(1)}배 시간`+(e<1?'':` (목표보다 최대 ${Math.round(e)}° 뒤처짐)`);
+$('tb').innerHTML=Object.keys(G).map(g=>`<tr><td>${G[g][0]}</td><td>${dur(g,0).toFixed(1)}초</td><td>${dur(g,1).toFixed(1)}초</td><td><b>${dur(g,2).toFixed(1)}초</b></td><td>${top1(g)}°/s</td></tr>`).join('');
+$('tq').innerHTML=Object.keys(G).flatMap(g=>O[g].slice(1).map((d,i)=>`<tr><td>${G[g][0]}${g==='wave'?[' (팔 올리고 내릴 때)',' (손을 흔들 때)'][i]:''}</td><td>${d[0]} / ${d[1]}</td><td>${d[2]} / ${d[3]}</td><td>${d[4]} / ${d[5]}</td><td>${amp(d,[4,5],12.6).toFixed(1)}A</td><td>${amp(d,[0,1,2,3],12.6).toFixed(1)}A</td></tr>`)).join('');
+$('bt').textContent=Object.keys(G).map(g=>G[g][0]+' '+bootLen(g).toFixed(1)+'초').join(', ');
 for(const b of $('gs').children)b.setAttribute('aria-pressed',b.dataset.g===cur)}
 const rest=()=>{cancelAnimationFrame(raf);[0,1,2].forEach(i=>draw('r'+i,{}))};
 function play(){cancelAnimationFrame(raf);info();const n=Math.max(...S.map(s=>s.Q.length));let st=performance.now();
 const f=t=>{const k=Math.max(0,Math.floor((t-st)/10));S.forEach((s,i)=>draw('r'+i,s.Q[Math.min(k,s.Q.length-1)]));if(k<n)raf=requestAnimationFrame(f);else if($('loop').checked){if(k>n+80)st=t;raf=requestAnimationFrame(f)}};f(st)}
 for(const g in G){const b=document.createElement('button');b.dataset.g=g;b.textContent='▶ '+G[g][0];b.onclick=()=>{cur=g;play()};$('gs').append(b)}
 $('v').oninput=()=>{rest();info()};$('loop').onchange=e=>{if(e.target.checked)play()};
-info();rest();
+info();rest();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
 </script>
 </body>
 </html>

@@ -2,7 +2,9 @@
 
 ## [▶ 도면 바로 열기](https://pjoong4.github.io/mobi-architecture/)
 
-위 링크를 누르면 도면이 웹페이지로 바로 열립니다. 저장소의 `index.html`을 누르면 GitHub에서는 코드만 보입니다.
+## [▶ 몸짓 시뮬레이션 바로 보기](https://pjoong4.github.io/mobi-architecture/gesture.html)
+
+위 링크를 누르면 도면과 시뮬레이션이 웹페이지로 바로 열립니다. 저장소의 `.html` 파일을 누르면 GitHub에서는 코드만 보입니다.
 
 ## 바로가기
 
@@ -14,3 +16,4 @@
 - [층별 배치](https://pjoong4.github.io/mobi-architecture/#layers)
 - [폴더 ↔ 보드](https://pjoong4.github.io/mobi-architecture/#repo)
 - [체크리스트 · 미도착](https://pjoong4.github.io/mobi-architecture/#open)
+- [몸짓 속도 시뮬레이션](https://pjoong4.github.io/mobi-architecture/gesture.html): 서보 선 26AWG(2.0A) 가정, 실측 전 계산값
