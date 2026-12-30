@@ -11,6 +11,7 @@
 - [전체 결선도](https://pjoong4.github.io/mobi-architecture/#flow)
 - [보드별 결선 · 데이터시트](https://pjoong4.github.io/mobi-architecture/#detail)
 - [전원 분배 · 안전](https://pjoong4.github.io/mobi-architecture/#power)
+- [H5 배선 순서: 어깨 → 목](https://pjoong4.github.io/mobi-architecture/#h5order)
 - [ROS 2 토픽](https://pjoong4.github.io/mobi-architecture/#ros)
 - [시리얼 명령표](https://pjoong4.github.io/mobi-architecture/#serial)
 - [층별 배치](https://pjoong4.github.io/mobi-architecture/#layers)

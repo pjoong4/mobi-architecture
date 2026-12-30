@@ -36,7 +36,7 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{ba
 <body>
 <main>
 <h1>모비 몸짓 속도 비교</h1>
-<p class="mute"><b>서보 선이 26AWG(2.0A)라고 가정하고</b>, 지금 도면대로 H3에 오른팔, H5에 목과 왼팔을 연결했을 때의 속도입니다. 가운데는 도면의 배분표, 오른쪽은 동작 구간마다 토크와 시간을 다시 맞춘 최적화 값입니다.</p>
+<p class="mute"><b>서보 선이 26AWG(2.0A)라고 가정하고</b>, 지금 도면대로 H3에 오른팔, H5에 왼팔과 목을 이 순서로 연결했을 때의 속도입니다. 가운데는 도면의 배분표, 오른쪽은 동작 구간마다 토크와 시간을 다시 맞춘 최적화 값입니다.</p>
 <div class="bar" id="gs" role="group" aria-label="몸짓 선택"></div>
 <div class="row">
 <label for="v">배터리 전압</label><input type="range" id="v" min="9.9" max="12.6" step="0.1" value="11.1"><strong id="vo"></strong>
@@ -62,6 +62,7 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{ba
 <li><b>실물 시험 전 설계값입니다.</b> 전류와 속도는 규격서와 3D 모델 무게로 계산했습니다. 표와 로봇 아래의 전류는 그 줄의 서보가 모두 막혔을 때이고, 서보 오차 10%를 더하면 선마다 약 2.2A까지 갈 수 있습니다.</li>
 <li><b>소비전류는 측정값이 아니라 계산값입니다.</b> 움직이는 서보는 무부하 0.18A에 필요한 힘만큼(1A당 11kg·cm)을 더하고, 멈춘 서보는 대기 0.03A에 버티는 힘만큼을 더합니다. 출발하거나 방향을 바꾸는 순간의 짧은 피크는 넣지 않았으며, 그때는 서보에 적힌 "막히면" 값까지 오를 수 있습니다.</li>
 <li><b>막힘 전류와 최고 속도는 토크 제한값에 비례한다고 가정했습니다.</b> 규격서에 없는 내용이라 서보 1개로 먼저 재야 합니다.</li>
+<li><b>H5는 어깨가 앞, 목이 뒤입니다(12/30 변경).</b> 순서가 바뀌어도 H5 첫 선의 전류, 속도, 시간은 같고 그 뒤쪽 선의 전류만 달라집니다. 구간별 비교는 <a href="./#h5order">H5 배선 순서</a>에 있습니다.</li>
 <li><b>차단은 계산에 넣지 않았습니다.</b> 서보 보호 기능(2A를 2초 넘으면 차단), 퓨즈가 끊어지는 것, 배터리 전압이 떨어지는 것이 빠져 있습니다. 5A를 넘는 값은 실제로 계속 흐르는 전류가 아니라 위험한 정도를 보여 주는 계산값입니다.</li>
 <li><b>전선 굵기는 아직 확인되지 않았습니다.</b> 28AWG(1.5A)이면 이 배분을 쓸 수 없습니다.</li>
 <li>시간은 10.5V에서 계산한 최고 속도의 90% 이하로 잡았고, 원래 몸짓보다 빠르게 하지는 않았습니다. 손 흔들기는 동작 중에 토크를 두 번 바꾸며, 낮출 서보를 먼저 낮춘 뒤 올려야 합니다.</li>
@@ -112,9 +113,9 @@ $('bt').textContent=Object.keys(G).map(g=>G[g][0]+' '+bootLen(g).toFixed(1)+'초
 for(const b of $('gs').children)b.setAttribute('aria-pressed',b.dataset.g===cur);panel()}
 // 회로도
 const NM=['목 좌우','목 위아래','왼쪽 어깨1','왼쪽 어깨2','오른쪽 어깨1','오른쪽 어깨2'];
-const POS=[[310,232],[310,314],[310,396],[310,478],[96,232],[96,314]];
+const POS=[[310,396],[310,478],[310,232],[310,314],[96,232],[96,314]];
 const W=[['bat','M92 34H118M176 34H202M262 34H288',5,[0,1,2,3,4,5]],['ad','M346 34H400V84H220V104',5,[0,1,2,3,4,5]],
-['w4','M96 158V232',2,[4,5],'15cm'],['w5','M96 280V314',2,[5],'15cm'],['w0','M310 158V232',2,[0,1,2,3],'90cm'],['w1','M310 280V314',2,[1,2,3],'15cm'],['w2','M310 362V396',2,[2,3],'90cm'],['w3','M310 444V478',2,[3],'15cm']];
+['w4','M96 158V232',2,[4,5],'15cm'],['w5','M96 280V314',2,[5],'15cm'],['w0','M310 158V232',2,[0,1,2,3],'90cm'],['w1','M310 280V314',2,[0,1,3],'15cm'],['w2','M310 362V396',2,[0,1],'90cm'],['w3','M310 444V478',2,[1],'15cm']];
 const tx=(x,y,s,a='middle',e='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" ${e}>${s}</text>`;
 const bx=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="#6f7783"/>`;
 $('ci').innerHTML=W.map(w=>`<path id="${w[0]}" d="${w[1]}" fill="none" stroke-width="6"/><path id="${w[0]}f" d="${w[1]}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 9"/>`).join('')
@@ -134,7 +135,7 @@ let cx=()=>0;
 function chart(){const w=innerWidth<520?330:600,xe=w-14;$('ch').setAttribute('viewBox',`0 -24 ${w} 212`);const Q=S[view].Q,h3=Q.map(q=>q.I[4]+q.I[5]),h5=Q.map(q=>q.I[0]+q.I[1]+q.I[2]+q.I[3]),mx=Math.max(2.4,...h3,...h5)*1.05,n=Q.length-1;cx=k=>46+k/n*(xe-46);const y=a=>160-a/mx*145;
 const ln=(a,c,e='')=>`<polyline fill="none" stroke="${c}" stroke-width="3" ${e} points="${a.map((v,i)=>i%3&&i!==n?'':cx(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
 $('ch').innerHTML=`<path d="M46 15V160H${xe}" fill="none" stroke="#6f7783"/><path d="M46 ${y(2)}H${xe}" stroke="#c81e1e" stroke-dasharray="6 5"/>`+tx(xe-2,y(2)-5,'선 한계 2.0A','end','style="fill:#c81e1e"')+tx(40,y(2)+5,'2A','end')+tx(40,165,'0A','end')+tx(46,181,'0초')+tx(xe,181,(n/100).toFixed(1)+'초','end')+ln(h3,'#1240e0')+ln(h5,'#7a3cc8','stroke-dasharray="9 4"')
-+`<path d="M46 -10h22" stroke="#1240e0" stroke-width="3"/>`+tx(74,-5,'H3 오른팔','start')+`<path d="M160 -10h22" stroke="#7a3cc8" stroke-width="3" stroke-dasharray="9 4"/>`+tx(188,-5,'H5 목+왼팔','start')+'<path id="cur" d="M0 15V160" stroke="#0b0d14" stroke-width="1.5"/>'}
++`<path d="M46 -10h22" stroke="#1240e0" stroke-width="3"/>`+tx(74,-5,'H3 오른팔','start')+`<path d="M160 -10h22" stroke="#7a3cc8" stroke-width="3" stroke-dasharray="9 4"/>`+tx(188,-5,'H5 왼팔+목','start')+'<path id="cur" d="M0 15V160" stroke="#0b0d14" stroke-width="1.5"/>'}
 function panel(){chart();circ(kk);[...$('vs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===view));document.querySelectorAll('.sv').forEach(g=>{const j=+g.dataset.j;g.setAttribute('aria-pressed',jam.has(K[j]));g.setAttribute('aria-label',NM[j]+' 막힘 켜고 끄기')})}
 T.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['지금 코드','도면 배분표','구간별 최적화'][i];b.onclick=()=>{view=i;panel()};$('vs').append(b)});
 const block=k=>jam.set(k,S.map(s=>s.Q[Math.min(kk,s.Q.length-1)][k]||0));

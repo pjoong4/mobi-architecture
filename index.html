@@ -188,7 +188,8 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 <b>2026-12-29 최신 회로·문서 반영 사항</b>
 <ul>
 <li><b>Bus Servo Adapter (A) 회로도 검증:</b> 보드 내장 퓨즈·eFuse 없음 (<code>M1 AO4407</code>은 H1 역전압 보호, <code>D5 SMAJ15CA</code>는 15V 서지 보호). 물리 허용 한계 <b>회로도 <code>MAX:6A</code> / FAQ <code>5A</code></b> → 오린 서보 코드 6축 차단값 합계(<b>6.8A → 5A 이하</b>) 하향 필요. 서보 선(26AWG 기준 2.0A)과 어댑터를 지키도록 <b>몸짓별 토크 배분표</b>를 유지하고 있습니다(모두 막혀도 선마다 약 2.0A, 합계 약 4.0A).</li>
-<li><b>어댑터 포트·배선 및 1000µF 25V 결선:</b> 전원 입력은 <code>DC1</code>(~3A, 보호 없음) 금지 → <b><code>5A 퓨즈(12/28 확정)</code> → <code>H1</code> 나사 단자(10A) + <code>1000µF 25V</code> 전해 콘덴서 병렬(긴 다리 +)</b> 사용 (<a href="#cap1000">결선도 보기</a>). 서보 6개는 <b><code>H3(오른팔 2축)</code> + <code>H5(목 2축·왼팔 2축)</code></b> 2포트 분산. USB 칩 <b><code>CH343P</code></b>는 리눅스 <b><code>/dev/ttyACM0</code></b> 인식 (기본값 <code>/dev/ttyUSB0</code> 수정).</li>
+<li><b>어댑터 포트·배선 및 1000µF 25V 결선:</b> 전원 입력은 <code>DC1</code>(~3A, 보호 없음) 금지 → <b><code>5A 퓨즈(12/28 확정)</code> → <code>H1</code> 나사 단자(10A) + <code>1000µF 25V</code> 전해 콘덴서 병렬(긴 다리 +)</b> 사용 (<a href="#cap1000">결선도 보기</a>). 서보 6개는 <b><code>H3(오른팔 2축)</code> + <code>H5(왼팔 2축 → 목 2축)</code></b> 2포트 분산. USB 칩 <b><code>CH343P</code></b>는 리눅스 <b><code>/dev/ttyACM0</code></b> 인식 (기본값 <code>/dev/ttyUSB0</code> 수정).</li>
+<li><b>H5 배선 순서 변경 (12/30):</b> 전류를 더 쓰게 될 왼쪽 어깨를 앞에, 목을 뒤에 둡니다. <code>H5 → 90cm → 왼쪽 어깨 1축 → 2축 → 90cm → 목 좌우 → 끄덕임</code>. 구간별 전류와 확인할 점은 <a href="#h5order">H5 배선 순서</a>에 있습니다.</li>
 <li><b>하체·외형 기준 변경 (12/29 Notion 확정본):</b> 와플 파이 수령 미정으로 <b>터틀봇3 버거(Burger)</b> 기준 전환(<code>XL430 ×2</code> 피크 <code>3.4A</code>, 보조 받침 부품 20 장착 시 전복 각도 앞·옆 <code>17°</code> / 뒤 <code>19°</code>, 바닥 3mm 이격). 머리 <b>둥근 출력 커버(19)</b> 확정(목 <code>21mm</code> 상향, 전체 높이 약 <code>48cm</code>), 몸통 옆·뒤 PP 시트 <code>1mm</code>, XVF3800 구매 케이스 바닥 가공(스피커 선·나사 구멍).</li>
 <li><b>서보 단품 시험 · 보호 보강 (12/29):</b> STS3215 1대 PC 단품 통신·구동 성공(<code>COM9</code>, ID 1, <code>12.1V</code>; 온도 순간 튐 92/126°C 관찰). <b>내장 보호(<code>주소 36·35·34·28</code>)</b>, <b>4초 막힘 + 멀티미터 10A 실측</b>, <b>Orin 멈춤 대비(H3·H5 2A PTC 또는 Nucleo 하트비트 차단)</b> 내용을 <a href="#servoProt">서보 보호 보강</a>에 추가했습니다.</li>
 <li><b>펌웨어·부품 현황:</b> ESP32 화면 <b><code>UART</code> 쪽 USB-C 확정</b> 및 17종 표정 실물 확인(PR #29), Nucleo <b>FreeRTOS 4태스크 설계 머지</b>(PR #24), XVF3800 호출어·방향 감지 및 낙상 호소 음성 대응 머지(PR #30), 메인 README·architecture.md 최신화(PR #31). 구매 부품 <b>18/22 도착</b>(미도착: HUB-4U, MPR121, 18AWG 전선, 열수축 튜브).</li>
@@ -216,7 +217,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 </svg>
 </div>
 <div class="legend" id="schLegend"></div>
-<figcaption>점은 선이 갈라지는 곳이고, 점 없이 지나가는 교차는 이어진 것이 아닙니다. 전원선은 +와 GND 두 가닥을 한 줄로 그렸습니다. 서보는 어댑터(A)의 H3에 오른팔 2축, H5에 목 2축과 왼팔 2축(90cm 연장선)을 한 줄로 연결합니다.<br><b>V·A 표시:</b> 둥근 표는 그 전선의 전압과 최대 전류(≤)입니다. 11.1V는 3S 배터리 직결 전압으로 실제 9.9~12.6V이고, 부품 이름의 12V와 같은 계통입니다. 전류는 부하표 피크를 옮긴 추정치라 실측으로 확인해야 하며, 서보 값(H3·H5 각 ≤2.0A, 합계 ≤4.0A)은 <b>몸짓별 토크 배분</b>을 적용하고 완충 12.6V에서 모두 막힌 경우의 계산값입니다. 서보 오차 10%를 더하면 선마다 약 2.2A입니다. 제한하지 않으면 H5 10.8A, 합계 16.2A까지 흐를 수 있습니다. <a href="#power">배분표와 사용 조건</a>을 먼저 확인하세요. 점선 IRQ는 Nucleo 쪽 핀이 아직 정해지지 않은 선입니다.</figcaption>
+<figcaption>점은 선이 갈라지는 곳이고, 점 없이 지나가는 교차는 이어진 것이 아닙니다. 전원선은 +와 GND 두 가닥을 한 줄로 그렸습니다. 서보는 어댑터(A)의 H3에 오른팔 2축, H5에 왼팔 2축, 90cm 연장선, 목 2축을 이 순서로 한 줄로 연결합니다(12/30 변경).<br><b>V·A 표시:</b> 둥근 표는 그 전선의 전압과 최대 전류(≤)입니다. 11.1V는 3S 배터리 직결 전압으로 실제 9.9~12.6V이고, 부품 이름의 12V와 같은 계통입니다. 전류는 부하표 피크를 옮긴 추정치라 실측으로 확인해야 하며, 서보 값(H3·H5 각 ≤2.0A, 합계 ≤4.0A)은 <b>몸짓별 토크 배분</b>을 적용하고 완충 12.6V에서 모두 막힌 경우의 계산값입니다. 서보 오차 10%를 더하면 선마다 약 2.2A입니다. 제한하지 않으면 H5 10.8A, 합계 16.2A까지 흐를 수 있습니다. <a href="#power">배분표와 사용 조건</a>을 먼저 확인하세요. 점선 IRQ는 Nucleo 쪽 핀이 아직 정해지지 않은 선입니다.</figcaption>
 </figure>
 <ol class="steps cols" id="fSteps" style="margin-top:14px"></ol>
 </div></section>
@@ -358,7 +359,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 </div>
 <div style="font-size:14.5px;padding-left:4px">
 <p style="margin:0 0 8px"><b>콘덴서가 해결하는 것 (수 µs ~ 수 ms)</b><br>PWM 스위칭 노이즈·극초단 기동 피크·급정지 회생 전압 스파이크를 흡수해 어댑터 OCP 오동작과 통신 오류를 줄입니다. (<code>1000µF</code>에서 <code>2A</code> 방전 시 <code>1V</code> 강하 약 <code>0.5ms</code>)</p>
-<p style="margin:0"><b>해결 못 하는 것 (수십 ms ~ 수 초)</b><br>26AWG 전선 발열과 긴 전압 강하는 못 막습니다 → 토크 제한·내장 보호·<code>0.3초</code> 막힘 감지·퓨즈/PTC가 담당합니다. 90cm 끝단 리셋이 실측 시 발생하면 끝단(왼팔) 직전에 <code>470~1000µF 25V</code> 1개를 추가 검토하세요. (과대 용량은 전원 투입 시 돌입 전류로 어댑터 차단 우려)</p>
+<p style="margin:0"><b>해결 못 하는 것 (수십 ms ~ 수 초)</b><br>26AWG 전선 발열과 긴 전압 강하는 못 막습니다 → 토크 제한·내장 보호·<code>0.3초</code> 막힘 감지·퓨즈/PTC가 담당합니다. 90cm 끝단 리셋이 실측 시 발생하면 끝단(목 서보) 직전에 <code>470~1000µF 25V</code> 1개를 추가 검토하세요. (과대 용량은 전원 투입 시 돌입 전류로 어댑터 차단 우려)</p>
 </div>
 </div>
 </div>
@@ -366,9 +367,21 @@ footer{padding:28px 0;font-size:13px;color:var(--mute)}
 <p class="lead">지금 움직이는 서보에만 힘을 몰아주고 쉬는 서보는 낮춥니다. H3·H5 전류는 완충 12.6V에서 그 줄의 서보가 모두 막혔을 때의 계산값입니다. <a href="gesture.html">움직임으로 비교해 보기</a></p>
 <div class="scroll"><table><thead><tr><th>상태</th><th>목 좌우</th><th>목 위아래</th><th>왼팔 1축 / 2축</th><th>오른팔 1축 / 2축</th><th>H3 선</th><th>H5 선</th><th>시간</th></tr></thead><tbody><tr><td><b>대기·시선</b></td><td>23</td><td>27</td><td>10 / 10</td><td>10 / 10</td><td>0.6A</td><td>2.0A</td><td>–</td></tr><tr><td><b>손 흔들기</b></td><td>23</td><td>27</td><td>10 / 10</td><td>38 / 32</td><td>2.0A</td><td>2.0A</td><td>2.2 → 3.6초</td></tr><tr><td><b>파닥이기</b></td><td>11</td><td>23</td><td>8 / 28</td><td>10 / 28</td><td>1.1A</td><td>2.0A</td><td>2.1 → 4.0초</td></tr><tr><td><b>도리도리</b></td><td>32</td><td>23</td><td>8 / 7</td><td>10 / 10</td><td>0.6A</td><td>2.0A</td><td>1.5 → 2.6초</td></tr><tr><td><b>끄덕이기</b></td><td>11</td><td>34</td><td>10 / 10</td><td>10 / 10</td><td>0.6A</td><td>1.8A</td><td>1.2초 그대로</td></tr><tr><td><b>처지기</b></td><td>15</td><td>28</td><td>15 / 10</td><td>15 / 10</td><td>0.7A</td><td>1.9A</td><td>1.5초 그대로</td></tr><tr><td><b>막힘·오류</b></td><td>16</td><td>23</td><td>8 / 7</td><td>8 / 7</td><td>0.4A</td><td>1.5A</td><td>–</td></tr><tr><td><b>전원 켤 때 고정값 (주소 16)</b></td><td>15</td><td>23</td><td>13 / 13</td><td>25 / 25</td><td>1.4A</td><td>1.8A</td><td>아주 느림</td></tr></tbody></table></div>
 <p class="note">기준: 26AWG 5264 커넥터 최대 허용 전류 2.0A(Molex PS-5264-001), 어댑터 5A. 서보 오차 10%를 더하면 선마다 약 2.2A로 2.0A를 조금 넘습니다. 필요한 힘은 3D 모델 무게로 추정했고, 9.9V에서도 2배 이상 남습니다.</p>
+<h3 id="h5order" style="margin-top:28px">H5 배선 순서: 어깨 먼저, 목 나중 (12/30 변경)</h3>
+<p class="lead"><b>H5 → 90cm → 왼쪽 어깨 1축 → 15cm → 왼쪽 어깨 2축 → 90cm → 목 좌우 → 15cm → 목 끄덕임</b>. 어깨를 앞에 두면 어깨 전류가 목으로 가는 뒤쪽 선(둘째 90cm부터)을 지나지 않습니다. H5에서 나오는 첫 선에는 어느 순서든 4개 전류가 모두 흐르므로, 선마다 2.0A 한계와 토크 합 70%는 그대로입니다.</p>
+<div class="scroll"><table><thead><tr><th>토크 배분</th><th>첫 90cm (4개)</th><th>15cm (3개)</th><th>둘째 90cm (목 2개)</th><th>끝 15cm (끄덕임)</th><th>둘째 90cm 전류<br>이전 → 지금</th><th>맨 끝 서보까지 전압 강하<br>이전 → 지금</th></tr></thead><tbody><tr><td>대기·시선</td><td>1.98A</td><td>1.70A</td><td>1.42A</td><td>0.77A</td><td>0.57 → <b>1.42A</b></td><td>0.68 → <b>0.92V</b></td></tr><tr><td>파닥이기</td><td>1.98A</td><td>1.76A</td><td>0.96A</td><td>0.65A</td><td>1.02 → <b>0.96A</b></td><td>0.82 → <b>0.81V</b></td></tr><tr><td>도리도리</td><td>1.98A</td><td>1.76A</td><td>1.56A</td><td>0.65A</td><td>0.43 → <b>1.56A</b></td><td>0.63 → <b>0.95V</b></td></tr><tr><td>끄덕이기</td><td>1.84A</td><td>1.56A</td><td>1.28A</td><td>0.96A</td><td>0.57 → <b>1.28A</b></td><td>0.65 → <b>0.85V</b></td></tr><tr><td>처지기</td><td>1.93A</td><td>1.50A</td><td>1.22A</td><td>0.79A</td><td>0.71 → <b>1.22A</b></td><td>0.71 → <b>0.85V</b></td></tr><tr><td><b>예: 왼쪽 어깨를 크게</b> (목 5/5, 왼팔 30/30)</td><td>1.98A</td><td>1.13A</td><td>0.28A</td><td>0.14A</td><td>1.70 → <b>0.28A</b></td><td>1.00 → <b>0.60V</b></td></tr><tr><td><b>예: 목을 크게</b> (목 5/40, 왼팔 5/5)</td><td>1.56A</td><td>1.42A</td><td>1.28A</td><td>1.13A</td><td>0.28 → <b>1.28A</b></td><td>0.51 → <b>0.79V</b></td></tr></tbody></table></div>
+<p class="note"><b>모두 계산값입니다(실측 아님).</b> 완충 12.6V에서 H5의 4개가 모두 막힌 경우이고, 26AWG 구리선 0.134Ω/m의 왕복 저항만 넣었습니다. 커넥터 접촉 저항은 빠져 있어 실제 강하는 더 클 수 있습니다. 참고로 12/30에 서보 1개를 토크 제한 60%로 잰 값은 무부하 0.05A, 손으로 버티며 돌 때 최대 약 0.2A입니다. 완전히 막힌 전류는 아직 재지 않았습니다.</p>
+<ul>
+<li><b>좋아지는 경우:</b> 어깨에 토크를 많이 줄 때입니다. 위 예에서 맨 끝 전압 강하가 1.00V에서 0.60V로 줄어듭니다.</li>
+<li><b>나빠지는 경우:</b> 목에 토크를 많이 줄 때입니다. 지금 배분표는 대부분 왼팔보다 목이 커서 맨 끝 강하가 오히려 늘고, 도리도리는 0.63V에서 0.95V가 됩니다. 어깨를 높이고 목을 낮추는 새 배분과 함께 써야 효과가 있습니다.</li>
+<li><b>90cm 선 2개는 그대로 쓸 수 있습니다.</b> 첫 선은 왼쪽 어깨까지 약 19cm면 되어 많이 남습니다. 두 선을 26AWG 이상 30cm 안팎 선으로 바꾸면 전압 강하가 절반 아래로 줄어듭니다(둘째 선은 어깨 회전 여유를 잰 뒤 길이 결정). 90cm 선은 자르지 말고(5264 재압착 공구 필요) 남는 길이를 몸통에 묶습니다.</li>
+<li><b>목 회전부:</b> 90cm 선은 이제 몸통에 고정된 목 좌우 서보에서 끝나 목 회전부를 지나지 않습니다. 목과 함께 도는 서보 선은 목 좌우 → 끄덕임 15cm뿐이라, 좌우 ±60°에서 당기지 않는지 확인합니다.</li>
+<li><b>새로 확인할 곳:</b> 왼쪽 어깨 2축 서보는 1축과 함께 앞뒤로 돕니다. 여기서 목으로 돌아오는 90cm 선이 왼쪽 어깨 회전부를 지나므로, 팔을 끝까지 앞뒤로(코드 범위 -30~90°) 움직여 끼임과 당김을 실물로 봅니다. 여유 고리를 회전축 가까이에 둡니다.</li>
+<li><b>코드는 그대로입니다.</b> 서보는 ID로 구분하므로 꽂는 순서가 바뀌어도 ID와 H3·H5 묶음은 같습니다.</li>
+</ul>
 <div class="card warn" style="margin-top:16px"><h3>이 배분을 쓰기 전에 반드시 지킬 것</h3>
 <ol style="margin:6px 0 0;padding-left:22px">
-<li><b>선 굵기 확인:</b> 동봉 15cm 선과 90cm 선 모두 26AWG 이상이어야 합니다. 28AWG(1.5A)이거나 표시가 없으면 쓰지 않습니다.<br><b>선 길이와 개수:</b> H3에서 오른쪽 어깨까지 약 19cm가 필요해 동봉 15cm 선은 닿지 않습니다. 긴 선이 네 곳에 필요하니 26AWG 이상 선을 먼저 준비합니다. 28AWG로 계산하면 모두 막혔을 때 선 하나에 2.2~2.8A가 흐르고, 서보와 어댑터의 GND 차이가 0.9~1.2V까지 벌어져 데이터를 잘못 읽을 수 있습니다(계산값).</li>
+<li><b>선 굵기 확인:</b> 동봉 15cm 선과 90cm 선 모두 26AWG 이상이어야 합니다. 28AWG(1.5A)이거나 표시가 없으면 쓰지 않습니다.<br><b>선 길이와 개수:</b> H3에서 오른쪽 어깨까지 약 19cm가 필요해 동봉 15cm 선은 닿지 않습니다. H5에서 왼쪽 어깨까지도 좌우 대칭이라 같습니다. 왼쪽 어깨 2축에서 목 좌우까지도 직선 약 11cm(3D 모델 계산)에 어깨 회전 여유가 더 필요합니다. 이 세 곳에 쓸 26AWG 이상 긴 선을 먼저 준비합니다. 28AWG로 계산하면 모두 막혔을 때 선 하나에 2.2~2.8A가 흐르고, 서보와 어댑터의 GND 차이가 0.9~1.2V까지 벌어져 데이터를 잘못 읽을 수 있습니다(계산값).</li>
 <li><b>서보 1개 실측:</b> 막았을 때 선 전류가 <code>3.1A × 토크 비율</code>보다 크면 다시 계산합니다. 예: 38%면 1.2A. 실측 전에는 6개를 연결하지 않습니다.</li>
 <li><b>주소 확인:</b> 전원을 껐다 켰을 때 주소 16이 48로 복사되는지, 주소 48을 낮추면 전류가 실제로 줄어드는지 확인합니다.</li>
 <li><b>코드 상한:</b> 한 축 40%, H3 합 70%, H5 합 70%, 전체 140%를 넘으면 보내지 않습니다.</li>
@@ -506,7 +519,7 @@ const D={
  wago:()=>{let s='';[0,34].forEach((y,j)=>{s+=r(0,y,84,26,'',' rx="3" fill="#eef0f3" stroke="#9aa0a8"');[6,32,58].forEach(x=>s+=r(x,y+3,20,9,'',' rx="2" fill="#f28c28"'));s+=t(42,y+23,j?'− GND':'+ 12V','ik','middle',' style="font-size:11px;fill:#222;font-weight:700"')});s+=t(42,78,'WAGO 221 ×2','ik');return{w:84,h:82,s,p:{in:[0,13,'l'],o1:[84,6,'r'],o2:[84,20,'r']}}},
  hub:()=>({w:260,h:112,s:r(0,10,260,92,'',' rx="6" fill="#4a505a" stroke="#2b2f36"')+r(10,0,46,16,'grn',' rx="2"')+ci(22,8,5,'#d0d4da')+ci(44,8,5,'#d0d4da')+r(70,1,30,12,'met')+r(116,0,22,14,'blk',' rx="3"')+[28,88,148,208].map(x=>r(x,100,30,12,'met')).join('')+t(33,30,'VIN GND')+t(85,30,'업스트림')+t(127,30,'DC(×)')+t(130,56,'USB 허브 HUB-4U','wt b')+t(130,72,'12V → 5V · 포트 1.2~2A / 합 5A')+[0,1,2,3].map(i=>t(43+60*i,93,'USB'+(i+1))).join(''),p:{vin:[22,0,'t'],gnd:[44,0,'t'],up:[85,0,'t'],dc:[127,0,'t'],u1:[43,112,'b'],u2:[103,112,'b'],u3:[163,112,'b'],u4:[223,112,'b']}}),
  servo:()=>({w:194,h:122,s:r(0,10,194,102,'pcb',' rx="4"')+r(10,0,22,14,'blk',' rx="3"')+r(44,0,46,16,'grn',' rx="2"')+ci(55,8,5,'#d0d4da')+ci(79,8,5,'#d0d4da')+r(142,2,30,12,'met',' rx="5"')+r(16,108,34,12,'',' fill="#eee"')+r(66,108,34,12,'',' fill="#eee"')+r(132,108,42,10,'blk')+t(21,30,'DC1(×)')+t(67,30,'H1 +  −')+t(157,30,'CH343P')+t(97,52,'Bus Servo Adapter (A)','wt b')+t(97,68,'MAX:6A / FAQ 5A · 퓨즈 없음!','wt','middle',' style="fill:#ffd54f;font-weight:700"')+t(97,84,'AO4407(역전압만) · 1000µF')+t(33,103,'H3 서보1')+t(83,103,'H5 서보2')+t(153,103,'H2 UART'),p:{dc:[21,0,'t'],vp:[55,0,'t'],vn:[79,0,'t'],usbc:[157,0,'t'],s1:[33,122,'b'],s2:[83,122,'b'],uart:[153,122,'b']}}),
- servos:()=>({w:306,h:76,s:[0,1,2,3,4,5].map(i=>{const X=[10,52,108,150,222,264],x=X[i];const col=i<2?'#294c7a':i<4?'#1c1d21':'#294c7a';return r(x,0,34,28,'',' rx="3" fill="'+col+'" stroke="#6b7280"')+ci(x+17,14,6,'#9ca3af')+(i!==1&&i<5?`<path d="M${x+34} 14 H${X[i+1]}" stroke="${i===3?'var(--blue)':'#d0d4da'}" stroke-width="3"/>`:'')+t(x+17,44,['오1','오2','목↔','목↕','왼1','왼2'][i],'ik')}).join('')+t(203,8,'90cm','ik','middle',' style="font-size:11px;font-weight:700;fill:var(--blue)"')+t(10,64,'몸짓별 토크 배분 · 선마다 ≤2.0A','ik m','start'),p:{in1:[27,0,'t'],in2:[125,0,'t']}}),
+ servos:()=>({w:306,h:76,s:[0,1,2,3,4,5].map(i=>{const X=[10,52,108,150,222,264],x=X[i];const col=i<4?'#294c7a':'#1c1d21';return r(x,0,34,28,'',' rx="3" fill="'+col+'" stroke="#6b7280"')+ci(x+17,14,6,'#9ca3af')+(i!==1&&i<5?`<path d="M${x+34} 14 H${X[i+1]}" stroke="${i===3?'var(--blue)':'#d0d4da'}" stroke-width="3"/>`:'')+t(x+17,44,['오1','오2','왼1','왼2','목↔','목↕'][i],'ik')}).join('')+t(203,8,'90cm','ik','middle',' style="font-size:11px;font-weight:700;fill:var(--blue)"')+t(10,64,'몸짓별 토크 배분 · 선마다 ≤2.0A','ik m','start'),p:{in1:[27,0,'t'],in2:[125,0,'t']}}),
  d435:()=>({w:204,h:54,s:r(0,0,196,54,'',' rx="27" fill="#2a2d33" stroke="#5a5e66"')+[[40,10],[78,8],[120,12],[158,8]].map(([x,rr])=>ci(x,22,rr,'#09090b',' stroke="#6a6e76"')).join('')+t(98,47,'RealSense D435')+r(194,20,10,14,'met',' rx="3"'),p:{usbc:[204,27,'r']}}),
  esp:()=>({w:230,h:172,s:r(56,0,30,12,'met',' rx="5"')+r(146,0,30,12,'met',' rx="5"')+r(0,8,230,140,'',' rx="8" fill="#111" stroke="#444"')+t(71,24,'USB(×)')+t(161,24,'UART(확정)','wt','middle',' style="fill:#6ee7b7;font-weight:700"')+r(14,32,202,104,'',' fill="#0a1a3c"')+r(62,60,40,46,'',' rx="15" fill="#4aa8ff"')+r(128,60,40,46,'',' rx="15" fill="#4aa8ff"')+t(115,166,'ESP32-S3-Touch-LCD-4.3','ik'),p:{usb:[71,0,'t'],uart:[161,0,'t']}}),
  mic:()=>({w:146,h:172,s:r(60,10,26,14,'met',' rx="5"')+ci(73,85,62,'#1b1b1e',' stroke="#555"')+ci(73,85,46,'none',' stroke="#4aa8ff" stroke-width="3" stroke-dasharray="6 5"')+[45,135,225,315].map(a=>ci((73+54*Math.cos(rad(a))).toFixed(1),(85+54*Math.sin(rad(a))).toFixed(1),4,'#999')).join('')+r(2,80,14,12,'',' fill="#eee"')+ci(140,86,5,'#888')+t(73,82,'XVF3800','wt b')+t(73,100,'4마이크·AEC·DOA')+t(73,166,'Seeed XVF3800 마이크','ik'),p:{usb:[73,10,'t'],jst:[2,86,'l'],aux:[144,86,'r']}}),
@@ -564,7 +577,7 @@ const W=[
  ['wSvPw','pw','fuse5.t','servo.vp',[['v',466]],[['+12V · GND · 18AWG (H1 나사 단자)',{x:568,y:540,a:'end'}]]],
  ['wVin','pw','wago.o2','hub.vin',[['v',636]],[['+12V → VIN (18AWG)',{x:744,y:624,a:'start'}]]],
  ['wSvBus1','du','servo.s1','servos.in1',[['v',662]],[['H3 오른팔 2축',{x:534,y:688,a:'start'}]]],
- ['wSvBus2','du','servo.s2','servos.in2',[['v',706]],[['H5 목+왼팔',{x:742,y:664,a:'start'}],['90cm',{x:684,y:722}]]],
+ ['wSvBus2','du','servo.s2','servos.in2',[['v',706]],[['H5 왼팔→목',{x:742,y:664,a:'start'}],['90cm',{x:684,y:722}]]],
  ['wU1','du','hub.u1','mic.usb',[['v',790]],[]],
  ['wU2','du','hub.u2','esp.uart',[['v',796]],[['UART USB-C (확정)',{x:1040,y:808,a:'start'}]]],
  ['wU3','du','hub.u3','nucleo.cn1',[['v',784]],[['USB A → Mini-B',1,'a']]],
@@ -624,7 +637,7 @@ const FL=[
   ['토글 스위치 20A (비상 정지 — 서보와 허브 함께 차단, 바퀴 A는 유지)',['wC2'],['fuse','sw']],
   ['WAGO 221-413 (+, −) 두 개에서 18AWG 실리콘 전선으로 별형 분기',['wC3'],['sw','wago']],
   ['① 5A 퓨즈(12/28 확정) → 서보 어댑터(A) H1 나사 단자(+1000µF 25V 병렬, 긴 다리 +, AO4407 역전압 보호, 내장 퓨즈 없음!)',['wSvPw0','wSvPw'],['wago','fuse5','servo']],
-  ['H3(오른팔 2축, ≤2.0A) + H5(목 2축·왼팔 2축, ≤2.0A). 몸짓별 토크 배분 기준 합계 ≤4.0A (어댑터 한계 5A)',['wSvBus1','wSvBus2'],['servo','servos']],
+  ['H3(오른팔 2축, ≤2.0A) + H5(왼팔 2축 → 목 2축, ≤2.0A). 몸짓별 토크 배분 기준 합계 ≤4.0A (어댑터 한계 5A)',['wSvBus1','wSvBus2'],['servo','servos']],
   ['② 허브 HUB-4U VIN/GND 나사 단자(7~36V) → 내부 5V 강압(포트당 1.2~2A, 합계 5A)',['wVin'],['wago','hub']],
   ['허브 USB1~3 5V → XVF3800(피크 5W), ESP32 화면(2.5W), Nucleo CN1(1W) — 피크 1.7A',['wU1','wU2','wU3','wSpk'],['hub','mic','spk','esp','nucleo']],
   ['Nucleo 3.3V LDO → CN6-4 3V3 → MPR121(3.3V 전용)·MPU-6050, CN6-6 GND 공통',['wV1','wV2','wG1','wG2','wAd0','wAdd'],['nucleo','mpr','mpu']]]],
@@ -649,7 +662,7 @@ const FL=[
  ['몸짓·시선 → 서보',[
   ['care_hardware servo_node가 gesture·gaze로 6축 목표 각도 계산 (120°/s 제한)',[],['orin']],
   ['Orin USB-A 2 → 어댑터 USB-C (CH343P → /dev/ttyACM0, 1Mbps 데이터만)',['wA2'],['orin','servo']],
-  ['H3(오른팔 2축)·H5(목 2축·왼팔 2축) 3핀 반이중 버스로 STS3215 ×6 구동',['wSvBus1','wSvBus2'],['servo','servos']]]],
+  ['H3(오른팔 2축)·H5(왼팔 2축 → 목 2축) 3핀 반이중 버스로 STS3215 ×6 구동',['wSvBus1','wSvBus2'],['servo','servos']]]],
  ['카메라',[
   ['D435가 컬러·정렬 깊이 촬영 (640×480@15fps)',[],['d435']],
   ['D435 USB-C → 나사 잠금 케이블 1m(목 통과) → Orin USB-A 1 (허브 금지)',['wA1'],['d435','orin']],
@@ -709,7 +722,7 @@ const BD={
    ['H1 나사 단자 − (KF350)','vn','gnd','WAGO 분기 ① −','wago','GND','18AWG 검정','공통 접지 · D5(SMAJ15CA) 15V 서지 보호 · 18AWG 검정선 + 1000µF 25V 짧은 다리/띠(−) 함께 체결','C'],
    ['DC1 배럴잭 (5.5×2.1)','dc','none','사용 금지','','','','일반 정격 ~3A + AO4407 역전압 보호 미경유(DC_IN0 직결)','C'],
    ['H3 서보1 포트 (3P)','s1','du','STS3215 (오른팔 2축)','servos','오른쪽 어깨→팔꿈치','11.1V ≤2.0A','동봉 15cm 선(직선 약 12cm라 빠듯함, 안 닿으면 20cm 이상·26AWG 이상 선) · H3/H5 합산 한계 5A(FAQ)','M'],
-   ['H5 서보2 포트 (3P)','s2','du','STS3215 (목2·왼팔2)','servos','90cm→목→90cm→왼팔','11.1V ≤2.0A','90cm 선(목까지 직선 약 16cm라 동봉 15cm로는 안 닿음) → 목 좌우 → 끄덕임 → 90cm 선(목 회전부 통과) → 왼쪽 어깨 → 팔꿈치','M'],
+   ['H5 서보2 포트 (3P)','s2','du','STS3215 (왼팔2·목2)','servos','90cm→왼팔→90cm→목','11.1V ≤2.0A','90cm 선(왼쪽 어깨까지 약 19cm라 동봉 15cm로는 안 닿음) → 왼쪽 어깨 → 팔꿈치 → 90cm 선(왼쪽 어깨 회전부 통과) → 목 좌우 → 끄덕임','M'],
    ['H2 UART 헤더','uart','none','사용 안 함','','','','H4 점퍼를 B(USB 모드)로 설정. STM32 단독 테스트 시에만 A(UART)','C'],
    ['과전류 보호 설계','','none','소프트웨어 + 앞단 퓨즈','','','','메인 퓨즈 7.5A는 어댑터(5A) 보호 불가 → 5A 퓨즈(12/28 확정) + 토크 제한/내장 보호(36·35·34) + H3·H5 2A PTC 권장','C']
   ]
@@ -722,7 +735,7 @@ const BD={
    vin:'정격 12V DC (허용 6~12.6V · 12V C018 모델, 7.4V 모델과 혼동 주의)',
    iNom:'1개당 무부하 ~0.18A · 정격 부하 0.8~1.0A (6개 평균 3~6W)',
    iMax:'1개당 스톨 ~2.7A (6개 이론 최대 16.2A) → 토크 배분 시 가장 큰 축 38%에서 약 1.1A (12.6V, 추정)',
-   supply:'어댑터 H3(오른팔 2축) + H5(목 2축·왼팔 2축) 분산 연결. 토크 OFF 상태에서 EEPROM(0x1C) 설정.'
+   supply:'어댑터 H3(오른팔 2축) + H5(왼팔 2축 → 목 2축) 분산 연결. 토크 OFF 상태에서 EEPROM(0x1C) 설정.'
   },
   alert:{type:'warning',text:'주소 16에는 전원 켤 때 고정값(목 좌우 150, 목 위아래 230, 왼팔 130/130, 오른팔 250/250)을 저장하고, 몸짓마다 주소 48을 배분표대로 바꿉니다. 과전류 보호(주소 28)는 기본 310(약 2.0A)이고 2초 뒤에 끊기는데, 토크를 낮추면 이 값에 닿지 않아 사실상 작동하지 않습니다. 대신 내장 과부하 보호(주소 36·35·34)를 0.3~0.5초·10% 수준으로 튜닝·실물 검증하고 소프트웨어 0.3초 막힘 감지를 병행합니다. STS3215 자체에는 통신 워치독이 없으므로 Orin 멈춤 대비(H3·H5 2A PTC 또는 Nucleo 하트비트 차단)도 필요합니다. 보호가 걸려도 새 위치 명령을 보내면 풀리므로, 상태를 먼저 읽고 명령을 멈춰야 합니다.'},
   docs:[
@@ -731,7 +744,7 @@ const BD={
   ],
   rows:[
    ['체인 1 (오른팔 2축)','in1','du','서보 어댑터 (A)','servo','H3 서보1 포트','11.1V ≤2.0A','동봉 15cm 5264 3P 선 · 오른쪽 어깨 → 오른쪽 팔꿈치 (어댑터까지 닿는지 실물 확인)','M'],
-   ['체인 2 (목2 + 왼팔2)','in2','du','서보 어댑터 (A)','servo','H5 서보2 포트','11.1V ≤2.0A','90cm → 목 좌우 → (동봉 15cm) 목 끄덕임 → 90cm → 왼쪽 어깨 → (동봉 15cm) 왼쪽 팔꿈치','M'],
+   ['체인 2 (왼팔2 + 목2)','in2','du','서보 어댑터 (A)','servo','H5 서보2 포트','11.1V ≤2.0A','90cm → 왼쪽 어깨 → (동봉 15cm) 왼쪽 팔꿈치 → 90cm → 목 좌우 → (동봉 15cm) 목 끄덕임','M'],
    ['통신 프로토콜','','none','1,000,000 bps (1Mbps)','','','','Feetech STS 반이중 UART · 기본 ID=1 → 조립 전 1~6 개별 변경 필수','S'],
    ['보호 전류 레지스터','','none','EEPROM 0x1C (28번)','','','','기본 310~500(약 2.0~3.25A, 2초) · 1단위=6.5mA · 낮출 값은 1개 실측 뒤 결정','R'],
    ['내장 과부하 보호','','none','EEPROM 34·35·36번','','','','과부하 기준(36) 기본 80% · 지속시간(35) 기본 2.0초 · 보호후 토크(34) 기본 20% (실물 검증 후 0.3~0.5초·10% 튜닝 검토)','R'],
@@ -1135,7 +1148,7 @@ const rows=(id,a)=>{document.getElementById(id).innerHTML=a.map(q=>`<tr>${q.map(
 rows('topics',[['/perception/people','PersonArray','perception → emotion, interaction, hardware','계속 5Hz'],['/perception/fall','FallEvent','perception → emotion','사건'],['/hardware/touch','Touch','hardware → emotion','사건 (톡·쓰다듬기·손 대기)'],['/hardware/body','BodyEvent','hardware → emotion','사건 (들림·내려놓음·기울어짐)'],['/emotion/state','EmotionState','emotion → interaction','바뀔 때 + 1Hz'],['/robot/expression','Expression','emotion → hardware','바뀔 때 (transient_local)'],['/joint_states','JointState','hardware(servo_node) → robot_state_publisher','계속 30Hz (목·팔 6축)'],['/emotion/action','RobotAction','emotion → navigation, interaction','사건'],['/navigation/result','NavigationResult','navigation → emotion','이동이 끝날 때'],['/interaction/state','InteractionState','interaction → emotion','바뀔 때 (transient_local)'],['/interaction/heard','Utterance','interaction → emotion','사람 말이 끝날 때']]);
 rows('cmds',[['0x01','HEARTBEAT','Orin → 둘 다','500ms마다'],['0x02','HELLO','Orin → 둘 다','포트 연 직후 장치 확인'],['0x80','ACK','MCU → Orin','받은 SEQ + 결과'],['0x81','STATUS','MCU → Orin','1초마다 상태'],['0x82','HELLO_REPLY','MCU → Orin','장치(1 화면, 2 바디)·버전'],['0x10','SET_EXPRESSION','Orin → ESP32','표정 번호 0~16'],['0x11','SET_EYE_GAZE','Orin → ESP32','눈동자 방향 (선택)'],['0x90','HEAD_TOUCH','ESP32 → Orin','닿음·움직임·뗌 + 좌표'],['0x20','SET_IMU_STREAM','Orin → Nucleo','IMU 스트리밍 0~50Hz'],['0xA0','BODY_TOUCH','Nucleo → Orin','닿은 전극 비트'],['0xA1','BODY_EVENT','Nucleo → Orin','들림·내려놓음·기울어짐'],['0xA2','IMU_SAMPLE','Nucleo → Orin','가속도·자이로 원시값']]);
 document.getElementById('lays').innerHTML=[['머리','ESP32-S3 화면, RealSense D435, 둥근 출력 커버(19)','목 서보 2개 위 (06 머리 프레임, 12/22 PP 시트 제외·목 21mm 상향)'],['4층','XVF3800 마이크(케이스 바닥 가공), 목 좌우·끄덕임 서보','층 틈 35mm · 12/29 구매 케이스 바닥 스피커 선·나사 구멍 가공'],['3층','Nucleo + MPU-6050, 어깨 1축 서보 2개','바깥: 어깨 2축 서보와 팔, 서보 어댑터(16 거치판)'],['2층','Jetson Orin, MPR121','앞 끝 바깥: 스피커 4Ω 5W(08a)'],['1층','B 보조배터리, C 배터리, 퓨즈·WAGO(17)','뒤 끝 바깥: USB 허브 HUB-4U(09 거치대)'],['바닥','TurtleBot3 Burger (12/29 기준)','A 배터리, 라즈베리파이, OpenCR, 라이다, XL430 바퀴 + 보조 받침(20) · 와플 파이 이식 가능',1]].map(l=>`<div class="lay${l[3]?' base':''}"><b>${esc(l[0])}</b><div>${esc(l[1])}<small>${esc(l[2])}</small></div></div>`).join('');
-document.getElementById('cards').innerHTML=[['서보 어댑터(3층 뒤 바깥) ↔ C 배터리(1층)','H1 단자에 18AWG 선 + 1000µF 25V 병렬(긴 다리 +, 열수축 튜브 절연). 서보 버스는 H3(오른팔 2축)·H5(90cm → 목 2축 → 90cm → 왼팔 2축)로 분산 배선. 두 번째 90cm 선은 목 회전부를 지나므로 회전 여유와 끼임을 실물로 확인합니다. 몸통 외형: 앞면 PLA 커버(10) + 옆·뒤 PP 시트(1mm).'],['Nucleo(3층)와 MPR121(2층)이 다른 층','I2C·전원·IRQ 점퍼선이 층을 건너갑니다. 길이를 실물로 재야 합니다.'],['USB 허브는 1층 뒤 바깥','허브에서 3층 Nucleo, 4층 마이크, 머리 화면까지 USB 케이블이 올라갑니다.'],['목을 지나는 선','D435 USB 3(나사 잠금 1m), 화면 UART USB, 목 서보 버스. 좌우 ±60° 회전 여유 길이 확보.']].map(c=>`<div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('');
+document.getElementById('cards').innerHTML=[['서보 어댑터(3층 뒤 바깥) ↔ C 배터리(1층)','H1 단자에 18AWG 선 + 1000µF 25V 병렬(긴 다리 +, 열수축 튜브 절연). 서보 버스는 H3(오른팔 2축)·H5(90cm → 왼팔 2축 → 90cm → 목 2축)로 분산 배선. 두 번째 90cm 선은 왼쪽 어깨 회전부를 지나므로 회전 여유와 끼임을 실물로 확인합니다. 몸통 외형: 앞면 PLA 커버(10) + 옆·뒤 PP 시트(1mm).'],['Nucleo(3층)와 MPR121(2층)이 다른 층','I2C·전원·IRQ 점퍼선이 층을 건너갑니다. 길이를 실물로 재야 합니다.'],['USB 허브는 1층 뒤 바깥','허브에서 3층 Nucleo, 4층 마이크, 머리 화면까지 USB 케이블이 올라갑니다.'],['목을 지나는 선','D435 USB 3(나사 잠금 1m), 화면 UART USB, 목 서보 버스. 좌우 ±60° 회전 여유 길이 확보.']].map(c=>`<div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('');
 rows('repoRows',[['ros2_ws/src/care_hardware/','Jetson Orin','serial_bridge(PR #21) · servo_node(PR #23 머지, 실서보 CH343P /dev/ttyACM0 연동 예정)'],['ros2_ws/src/care_emotion/','Jetson Orin','fall_response · touch_emotion(PR #22 머지)'],['ros2_ws/src/care_perception/','Jetson Orin','people_tracker · realsense_fall · gazebo_fall'],['ros2_ws/src/care_interaction/','Jetson Orin','대화 노드 · 대시보드 · 얼굴 등록 액션'],['AI/legacy/','Orin + 외부 PC','이전 구성 보관: Kanana 대화 서버, Qwen3-VL 비전 서버. Gemma 실행에는 필요 없음(PR #27)'],['AI/gemma/','Orin + 외부 PC','Gemma 4 E4B IT(Q4 + Q LoRA) 대화·저장 사진 장면 이해, Whisper small, Typecast(PR #27) · XVF3800 호출어·방향 감지, 낙상 호소 음성 대응(PR #30 머지)'],['firmware/esp32_face/','ESP32-S3','LVGL 9.5.0 표정 17종 실물 확인(PR #29), PC 시뮬레이터'],['firmware/nucleo_body/','Nucleo-F411RE','FreeRTOS 4태스크 설계 머지(PR #24), MPU-6050 먼저 구현'],['rl_training/, gazebo_world/','외부 GPU PC','월드모델·강화학습(PR #14), Gazebo 시뮬레이션(PR #16)'],['cad/','3D 프린터 (외주)','OpenSCAD 부품 01~20 (19 둥근 머리 커버·20 버거 보조 받침 포함, 실측 후 외주 일괄 주문)'],['docs/','사람','토픽 약속, 시리얼 명령표, 메인 README·architecture.md 최신화(PR #31 머지)']]);
 document.getElementById('todo').innerHTML=[
  '[긴급] 서보 주소 16에 고정값 저장(목 150/230, 왼팔 130/130, 오른팔 250/250), 오린 코드 차단값 합계 6.8A → 5.0A 이하',
@@ -1143,11 +1156,12 @@ document.getElementById('todo').innerHTML=[
  '동봉 15cm 선과 90cm 선의 굵기 표시 확인 (26AWG 이상)',
  '서보 1개로 4초 막힘 전류(멀티미터 10A 단자) 실측 + 내장 과부하 보호(주소 36·35·34) 실물 동작 확인 후 2개 → 6개로 늘리기',
  'Orin 멈춤 대비: H3·H5 전원선 2A PTC/퓨즈 또는 Nucleo 하트비트 연동 12V 차단 적용 검토',
+ '[12/30] H5 새 순서 확인: 왼팔을 앞뒤로 끝까지 움직일 때 어깨 → 목 90cm 선이 끼거나 당기지 않는지, 목 좌우 ±60°에서 15cm 선이 당기지 않는지',
  '몸짓별 토크 배분, 코드 상한, 막힘 감지 구현 후 배분표 적용 (또는 실측 기반 단일 상한+내장 보호 조합 결정)',
  'MPR121 IRQ를 연결할 Nucleo EXTI 핀 결정',
  '[필수] 실서보 포트를 /dev/ttyUSB0 → /dev/ttyACM0(CH343P) 또는 /dev/serial/by-id · udev 고정 이름으로 변경',
  '미도착 부품 4개 대기 (Issue #28): #13 USB 허브 HUB-4U, #14 MPR121, #16 실리콘 전선 18AWG, #17 열수축 튜브',
- '서보 6개 ID(1~6)·0점 설정 및 H3(오른팔 2축)·H5(목 2축+왼팔 2축) 분산 배선, H3 동봉선이 어댑터까지 닿는지 확인 + 1000µF 25V 극성·H1 병렬 체결(긴 다리 +, 열수축 튜브 절연)',
+ '서보 6개 ID(1~6)·0점 설정 및 H3(오른팔 2축)·H5(왼팔 2축 → 목 2축) 분산 배선, H3 동봉선이 어댑터까지 닿는지 확인 + 1000µF 25V 극성·H1 병렬 체결(긴 다리 +, 열수축 튜브 절연)',
  'URDF 확정 시 관절 이름(neck_pan/tilt vs Gazebo neck_yaw/pitch) 및 tilt 부호 통일',
  'MPR121 도착 후 동박 테이프 전극 0~11 배치표 확정',
  'USB A→Mini-B 케이블(Nucleo용) 및 스피커 JST PH 2.0 30cm 연장선 준비',
